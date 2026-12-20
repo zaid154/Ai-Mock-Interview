@@ -247,7 +247,6 @@ export default function AdminUsersTab({ refreshKey = 0 }) {
   return (
     <>
       <section className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-        {/* Toolbar */}
         <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-bold text-slate-900 m-0">Users ({users.length})</h2>
@@ -290,8 +289,6 @@ export default function AdminUsersTab({ refreshKey = 0 }) {
             </select>
           </div>
         </div>
-
-        {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left border-collapse text-xs">
             <thead>
@@ -417,7 +414,7 @@ export default function AdminUsersTab({ refreshKey = 0 }) {
             <div
               role="menu"
               style={{ top: openMenu.top, left: openMenu.left }}
-              className="fixed z-50 w-52 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 text-xs"
+              className="fixed z-50 w-52 bg-white rounded-xl border border-slate-200 shadow-md py-1.5 text-xs"
             >
               <button
                 type="button"
@@ -510,8 +507,6 @@ export default function AdminUsersTab({ refreshKey = 0 }) {
           </>,
           document.body
         )}
-
-      {/* User Details Modal */}
       {detailsOpen && (
         <AdminUserDetailsModal
           details={selectedDetails}

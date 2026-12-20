@@ -27,10 +27,7 @@ export default function PerformanceHub({
   )
   const completionRate = sessions.length
     ? Math.round((completedSessions.length / sessions.length) * 100)
-    : 0
-
-  // Filter by status tab + search query
-  const displayedSessions = filteredSessions.filter((s) => {
+    : 0  const displayedSessions = filteredSessions.filter((s) => {
     if (statusTab === 'completed') return s.status === 'completed'
     if (statusTab === 'in_progress') return s.status !== 'completed'
     return true
@@ -70,9 +67,7 @@ export default function PerformanceHub({
     : []
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* --- Dashboard Header --- */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+    <div className="flex flex-col gap-6">      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100">
@@ -111,12 +106,7 @@ export default function PerformanceHub({
             </button>
           )}
         </div>
-      </div>
-
-      {/* --- Key Metrics Summary (4 Balanced Enterprise Cards) --- */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Metric 1 */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between shadow-2xs">
+      </div>      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between shadow-2xs">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="text-xs font-medium text-slate-500">Completed Sessions</span>
@@ -138,10 +128,7 @@ export default function PerformanceHub({
               <div className="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style={{ width: `${completionRate}%` }} />
             </div>
           </div>
-        </div>
-
-        {/* Metric 2 */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between shadow-2xs">
+        </div>        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between shadow-2xs">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="text-xs font-medium text-slate-500">Aggregate Score</span>
@@ -164,10 +151,7 @@ export default function PerformanceHub({
             <Check size={13} className="text-emerald-500 shrink-0" />
             <span>Average across completed rounds</span>
           </div>
-        </div>
-
-        {/* Metric 3 */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between shadow-2xs">
+        </div>        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between shadow-2xs">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="text-xs font-medium text-slate-500">Scenarios Evaluated</span>
@@ -184,10 +168,7 @@ export default function PerformanceHub({
             <BarChart2 size={13} className="text-indigo-500 shrink-0" />
             <span>Detailed trade-off analysis per item</span>
           </div>
-        </div>
-
-        {/* Metric 4 */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between shadow-2xs">
+        </div>        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between shadow-2xs">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="text-xs font-medium text-slate-500">Active Discipline</span>
@@ -206,10 +187,7 @@ export default function PerformanceHub({
             </span>
           </div>
         </div>
-      </div>
-
-      {/* --- Real Rubric Breakdown (computed from graded DB questions) --- */}
-      {rubricBars.length > 0 && (
+      </div>      {rubricBars.length > 0 && (
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
           <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-100 flex-wrap">
             <div>
@@ -240,12 +218,7 @@ export default function PerformanceHub({
             ))}
           </div>
         </div>
-      )}
-
-      {/* --- Recent Practice History --- */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-        {/* Controls: Tabs & Search */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
+      )}      <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs">        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
           <div>
             <h2 className="text-base font-bold text-slate-900">
               Practice Session History
@@ -255,9 +228,7 @@ export default function PerformanceHub({
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            {/* Status Tabs */}
-            <div className="flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-xs" role="tablist">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">            <div className="flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-xs" role="tablist">
               <button
                 type="button"
                 onClick={() => setStatusTab('all')}
@@ -291,10 +262,7 @@ export default function PerformanceHub({
               >
                 In Progress ({inProgressSessions.length})
               </button>
-            </div>
-
-            {/* Search Input */}
-            <div className="relative w-full sm:w-56">
+            </div>            <div className="relative w-full sm:w-56">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
@@ -305,10 +273,7 @@ export default function PerformanceHub({
               />
             </div>
           </div>
-        </div>
-
-        {/* Sessions List */}
-        {fetchingSessions ? (
+        </div>        {fetchingSessions ? (
           <div className="text-center py-12 text-xs text-slate-400 font-mono">
             Loading candidate practice records...
           </div>
@@ -352,9 +317,7 @@ export default function PerformanceHub({
                   key={session._id}
                   onClick={() => navigate(isDone ? `/results/${session._id}` : `/interview/${session._id}`)}
                   className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/70 transition cursor-pointer gap-4 group"
-                >
-                  {/* Left: Metadata */}
-                  <div className="min-w-0">
+                >                  <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                       <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${
                         isDone
@@ -382,10 +345,7 @@ export default function PerformanceHub({
                     <p className="text-xs text-slate-500 truncate mt-0.5">
                       {session.category || session.topic || 'General Practice'} &bull; {dateStr}
                     </p>
-                  </div>
-
-                  {/* Right: Score, Action & Delete */}
-                  <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                  </div>                  <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                     {isDone ? (
                       <div className="flex items-center gap-2">
                         {score !== undefined && (

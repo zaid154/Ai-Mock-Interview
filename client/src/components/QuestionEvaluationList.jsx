@@ -21,9 +21,7 @@ export default function QuestionEvaluationList({
         const score = q.score ?? 0
 
         return (
-          <div key={idx} className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col gap-4">
-            {/* Header: Question Number & Score Badge */}
-            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 flex-wrap">
+          <div key={idx} className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col gap-4">            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 flex-wrap">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
                   Question {idx + 1}
@@ -50,15 +48,9 @@ export default function QuestionEvaluationList({
                 <Bookmark size={13} fill={isBookmarked ? 'currentColor' : 'none'} />
                 <span>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
               </button>
-            </div>
-
-            {/* Prompt */}
-            <div className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
+            </div>            <div className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
               <FormattedPrompt text={q.prompt} />
-            </div>
-
-            {/* Candidate Response */}
-            {hasAnswer ? (
+            </div>            {hasAnswer ? (
               <div>
                 <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                   Your Response
@@ -71,10 +63,7 @@ export default function QuestionEvaluationList({
               <div className="text-xs italic text-slate-400 p-3 rounded-lg bg-slate-50 border border-slate-100">
                 No response recorded for this question.
               </div>
-            )}
-
-            {/* AI Evaluation */}
-            {q.feedback && (
+            )}            {q.feedback && (
               <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 flex flex-col gap-1.5">
                 <div className="flex items-center gap-1.5 text-blue-700 font-bold text-xs uppercase tracking-wider">
                   <Lightbulb size={14} />
@@ -84,10 +73,7 @@ export default function QuestionEvaluationList({
                   {q.feedback}
                 </p>
               </div>
-            )}
-
-            {/* Ideal Solution Accordion */}
-            {(q.modelAnswer || q.idealAnswer) && (
+            )}            {(q.modelAnswer || q.idealAnswer) && (
               <div className="pt-1">
                 <button
                   type="button"

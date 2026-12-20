@@ -88,10 +88,8 @@ export default function PracticeStudio({
   }, [dropdownOpen])
 
   return (
-    <div className="relative bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-      {/* Loading Overlay */}
-      {busy && (
-        <div className="absolute inset-0 z-30 bg-white/95 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center">
+    <div className="relative bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">      {busy && (
+        <div className="absolute inset-0 z-30 bg-white/95 flex flex-col items-center justify-center p-6 text-center">
           <Loader2 size={28} className="text-blue-600 animate-spin mb-3" />
           <h3 className="text-sm font-semibold text-slate-900 m-0">
             Preparing your interview
@@ -113,11 +111,7 @@ export default function PracticeStudio({
       )}
 
       <form onSubmit={createSession}>
-        <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-start">
-          {/* ================= LEFT COLUMN: Role & Experience ================= */}
-          <div className="space-y-4">
-            {/* Target Role with Clear Affordance to Type Custom */}
-            <div>
+        <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-start">          <div className="space-y-4">            <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label htmlFor="practice-role" className="text-xs font-semibold text-slate-700">
                   Target Role
@@ -147,10 +141,7 @@ export default function PracticeStudio({
                     <X size={13} />
                   </button>
                 )}
-              </div>
-
-              {/* Symmetrical 3x2 Grid for Quick Presets */}
-              <div className="grid grid-cols-3 gap-1.5 mt-2">
+              </div>              <div className="grid grid-cols-3 gap-1.5 mt-2">
                 {POPULAR_ROLES.map((r) => {
                   const isSelected =
                     role.toLowerCase().includes(r.short.toLowerCase()) ||
@@ -172,10 +163,7 @@ export default function PracticeStudio({
                   )
                 })}
               </div>
-            </div>
-
-            {/* Experience Level: 3 Columns matching exactly */}
-            <div>
+            </div>            <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Experience Level
               </label>
@@ -204,12 +192,7 @@ export default function PracticeStudio({
                 })}
               </div>
             </div>
-          </div>
-
-          {/* ================= RIGHT COLUMN: Topic, Pills, Questions & Timer ================= */}
-          <div className="space-y-4">
-            {/* Topic & Focus Area Dropdown */}
-            <div>
+          </div>          <div className="space-y-4">            <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-semibold text-slate-700">
                   Topic &amp; Focus Area
@@ -217,10 +200,7 @@ export default function PracticeStudio({
                 <span className="text-[11px] text-blue-600 font-medium">
                   Select or choose Custom
                 </span>
-              </div>
-
-              {/* Dropdown Trigger */}
-              <div className="relative" ref={dropdownRef}>
+              </div>              <div className="relative" ref={dropdownRef}>
                 <button
                   type="button"
                   onClick={() => setDropdownOpen((prev) => !prev)}
@@ -236,11 +216,8 @@ export default function PracticeStudio({
                   ) : (
                     <ChevronDown size={15} className="text-slate-400 shrink-0" />
                   )}
-                </button>
-
-                {/* Dropdown Menu */}
-                {dropdownOpen && (
-                  <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-white rounded-xl border border-slate-200 shadow-xl overflow-hidden max-h-56 overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:bg-slate-50">
+                </button>                {dropdownOpen && (
+                  <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-white rounded-xl border border-slate-200 shadow-md overflow-hidden max-h-56 overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:bg-slate-50">
                     {TOPIC_OPTIONS.map((t) => {
                       const isSelected = topic === t
                       return (
@@ -263,10 +240,7 @@ export default function PracticeStudio({
                     })}
                   </div>
                 )}
-              </div>
-
-              {/* Symmetrical 3x2 Grid for Topic Pills: Including Custom + */}
-              <div className="grid grid-cols-3 gap-1.5 mt-2">
+              </div>              <div className="grid grid-cols-3 gap-1.5 mt-2">
                 {POPULAR_TOPICS.map((pt) => {
                   const isSelected = topic === pt.value
                   return (
@@ -288,10 +262,7 @@ export default function PracticeStudio({
                     </button>
                   )
                 })}
-              </div>
-
-              {/* Custom Topic field if chosen */}
-              {topic === 'Custom Topic' && (
+              </div>              {topic === 'Custom Topic' && (
                 <div className="mt-2">
                   <input
                     type="text"
@@ -304,12 +275,7 @@ export default function PracticeStudio({
                   />
                 </div>
               )}
-            </div>
-
-            {/* Questions & Timer: Compact & Aligned */}
-            <div className="grid grid-cols-12 gap-2.5 pt-0.5">
-              {/* Questions (4 Columns) - col-span-4 */}
-              <div className="col-span-4">
+            </div>            <div className="grid grid-cols-12 gap-2.5 pt-0.5">              <div className="col-span-4">
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-semibold text-slate-700">
                     Questions
@@ -339,10 +305,7 @@ export default function PracticeStudio({
                     )
                   })}
                 </div>
-              </div>
-
-              {/* Timer / Question (5 Buttons) - col-span-8 with generous breathing room */}
-              <div className="col-span-8">
+              </div>              <div className="col-span-8">
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-semibold text-slate-700">
                     Session Timer
@@ -379,12 +342,7 @@ export default function PracticeStudio({
               </div>
             </div>
           </div>
-        </div>
-
-        {/* ================= COMPACT FOOTER ACTION BAR ================= */}
-        <div className="px-5 sm:px-6 py-3.5 bg-slate-50/70 border-t border-slate-200/80 rounded-b-xl flex flex-col sm:flex-row items-center justify-between gap-3">
-          {/* Resume Upload / Badge */}
-          <div className="w-full sm:w-auto">
+        </div>        <div className="px-5 sm:px-6 py-3.5 bg-slate-50/70 border-t border-slate-200/80 rounded-b-xl flex flex-col sm:flex-row items-center justify-between gap-3">          <div className="w-full sm:w-auto">
             {resumeFileName ? (
               <div className="inline-flex items-center gap-2 text-xs bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200">
                 <FileCheck size={14} className="text-emerald-600 shrink-0" />
@@ -410,10 +368,7 @@ export default function PracticeStudio({
                 <span>Attach Resume (Optional PDF)</span>
               </label>
             )}
-          </div>
-
-          {/* Start Action Button */}
-          <button
+          </div>          <button
             type="submit"
             disabled={busy}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-lg transition shadow-xs cursor-pointer disabled:opacity-50"

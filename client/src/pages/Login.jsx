@@ -52,24 +52,16 @@ export default function Login() {
 
   return (
     <div className="flex-1 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-50">
-      <div className="w-full max-w-4xl bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
-        {/* Left Hero Visual */}
-        <div className="relative hidden md:flex flex-col justify-between p-6 sm:p-8 text-white bg-slate-950">
+      <div className="w-full max-w-4xl bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-2">        <div className="relative hidden md:flex flex-col justify-between p-6 sm:p-8 text-white bg-slate-950">
           <img src="/login-hero.jpg" alt="MockMate AI" className="absolute inset-0 w-full h-full object-cover object-top opacity-85" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-950/30" />
-
-          {/* Top Logo */}
-          <Link to="/" className="relative z-10 inline-flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg overflow-hidden border border-white/20 p-1 bg-white/10 backdrop-blur-md shadow-md">
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-950/30" />          <Link to="/" className="relative z-10 inline-flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg overflow-hidden border border-white/20 p-1 bg-white/15">
               <img src="/logo.png" alt="Logo" className="w-full h-full object-contain" />
             </div>
             <span className="font-bold text-sm text-white drop-shadow-sm">
               MockMate <span className="text-blue-400 font-extrabold text-xs">AI</span>
             </span>
-          </Link>
-
-          {/* Bottom Headline & Demo Button */}
-          <div className="relative z-10 space-y-2">
+          </Link>          <div className="relative z-10 space-y-2">
             <div>
               <h3 className="text-sm font-semibold text-white tracking-tight drop-shadow-sm">
                 Master your next technical round.
@@ -91,10 +83,7 @@ export default function Login() {
               </div>
             )}
           </div>
-        </div>
-
-        {/* Right Form */}
-        <div className="p-6 sm:p-7 md:p-8 flex flex-col justify-between">
+        </div>        <div className="p-6 sm:p-7 md:p-8 flex flex-col justify-between">
           <div>
             <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded uppercase tracking-wide">Candidate Portal</span>
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Sign in</h1>

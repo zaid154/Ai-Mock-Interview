@@ -38,7 +38,7 @@ export default function Navbar() {
   const isAdmin = user?.role === 'admin'
 
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-all">
+    <header className="sticky top-0 z-40 bg-white border-b border-slate-200/80 transition-all">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
         {/* Brand */}
         <div className="flex items-center gap-8">
@@ -131,7 +131,7 @@ export default function Navbar() {
 
               {userMenuOpen && (
                 <div
-                  className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-slate-100 py-1 z-50 animate-in fade-in slide-in-from-top-1"
+                  className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-md border border-slate-200 py-1 z-50 animate-in fade-in slide-in-from-top-1"
                   role="menu"
                 >
                   <div className="px-3 py-2 border-b border-slate-100">

@@ -11,20 +11,13 @@ export default function NavDrawer({ isOpen, onClose, user, logout }) {
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 overflow-hidden">
-      {/* Backdrop */}
-      <div
+    <div className="fixed inset-0 z-50 overflow-hidden">      <div
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity animate-in fade-in"
+        className="fixed inset-0 bg-slate-900/40 transition-opacity animate-in fade-in"
         aria-hidden="true"
-      />
-
-      {/* Drawer Panel */}
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-72 bg-white shadow-2xl border-l border-slate-200 p-5 flex flex-col justify-between animate-in slide-in-from-right duration-200">
-          <div>
-            {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+      />      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
+        <div className="w-72 bg-white shadow-lg border-l border-slate-200 p-5 flex flex-col justify-between animate-in slide-in-from-right duration-200">
+          <div>            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2 font-bold text-slate-900">
                 <div className="w-7 h-7 rounded-lg overflow-hidden border border-slate-200 p-0.5 bg-white">
                   <img src="/logo.png" alt="Logo" className="w-full h-full object-contain" />
@@ -41,10 +34,7 @@ export default function NavDrawer({ isOpen, onClose, user, logout }) {
               >
                 <X size={18} />
               </button>
-            </div>
-
-            {/* Navigation Links */}
-            <nav className="mt-5 flex flex-col gap-1">
+            </div>            <nav className="mt-5 flex flex-col gap-1">
               {user ? (
                 <>
                   <Link
@@ -111,10 +101,7 @@ export default function NavDrawer({ isOpen, onClose, user, logout }) {
                 </>
               )}
             </nav>
-          </div>
-
-          {/* Bottom Actions */}
-          <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
+          </div>          <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
             {user ? (
               <button
                 type="button"

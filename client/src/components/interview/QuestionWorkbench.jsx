@@ -6,7 +6,7 @@ import {
   Mic,
   MicOff,
   Layers,
-  Sparkles,
+  Target,
   MessageSquarePlus,
   ChevronLeft,
   ChevronRight,
@@ -145,11 +145,7 @@ export default function QuestionWorkbench({
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start w-full">
-      {/* ================= LEFT COLUMN: Question & Interviewer Context ================= */}
-      <div className="col-span-1 lg:col-span-5 space-y-4">
-        {/* Main Question Card */}
-        <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs flex flex-col gap-4">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start w-full">      <div className="col-span-1 lg:col-span-5 space-y-4">        <div className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-blue-600" />
@@ -173,15 +169,9 @@ export default function QuestionWorkbench({
                 <span>{isBookmarked ? 'Bookmarked' : 'Save Question'}</span>
               </button>
             </div>
-          </div>
-
-          {/* Question Text */}
-          <div className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
+          </div>          <div className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
             <FormattedPrompt text={question.prompt} />
-          </div>
-
-          {/* AI Follow-Up Probe (if triggered) */}
-          {(followUpPrompt || question.followUpPrompt) && (
+          </div>          {(followUpPrompt || question.followUpPrompt) && (
             <div className="p-3.5 rounded-lg bg-blue-50/80 border border-blue-200/80 flex flex-col gap-1.5 animate-in fade-in">
               <div className="flex items-center gap-1.5 text-blue-700 font-bold text-[11px] uppercase tracking-wider">
                 <MessageSquarePlus size={13} />
@@ -192,13 +182,10 @@ export default function QuestionWorkbench({
               </p>
             </div>
           )}
-        </div>
-
-        {/* Interview Guidance & STAR Helper */}
-        <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-4 text-xs text-slate-600">
+        </div>        <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-4 text-xs text-slate-600">
           <div className="flex items-center justify-between mb-1.5">
             <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-              <Sparkles size={13} className="text-blue-600" /> Evaluation Focus
+              <Target size={13} className="text-blue-600" /> Evaluation Focus
             </span>
             <button
               type="button"
@@ -228,12 +215,7 @@ export default function QuestionWorkbench({
             </div>
           )}
         </div>
-      </div>
-
-      {/* ================= RIGHT COLUMN: Candidate Response Workbench ================= */}
-      <div className="col-span-1 lg:col-span-7 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs flex flex-col gap-4">
-        {/* Workbench Header: Mode Toggle + Voice + Follow-Up */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3 border-b border-slate-100">
+      </div>      <div className="col-span-1 lg:col-span-7 bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs flex flex-col gap-4">        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3 border-b border-slate-100">
           <div className="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200/80 self-start">
             <button
               type="button"
@@ -278,7 +260,7 @@ export default function QuestionWorkbench({
               onClick={toggleSpeechRecognition}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
                 isListening
-                  ? 'bg-rose-50 text-rose-700 border border-rose-300 animate-pulse'
+                  ? 'bg-rose-50 text-rose-700 border border-rose-300'
                   : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200'
               }`}
               title="Dictate response via microphone"
@@ -291,13 +273,10 @@ export default function QuestionWorkbench({
 
         {isListening && (
           <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2 animate-in fade-in">
-            <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
             <span>Microphone active — speak clearly. Your speech is transcribed in real-time.</span>
           </div>
-        )}
-
-        {/* Main Answer Area (or STAR Builder) */}
-        {activeTab === 'star' ? (
+        )}        {activeTab === 'star' ? (
           <div className="space-y-3 bg-slate-50/70 p-3.5 rounded-xl border border-slate-200">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
@@ -389,10 +368,7 @@ export default function QuestionWorkbench({
               )}
             </div>
           </div>
-        )}
-
-        {/* Scratchpad */}
-        <div className="pt-2 border-t border-slate-100">
+        )}        <div className="pt-2 border-t border-slate-100">
           <div className="flex items-center gap-1.5 mb-1.5">
             <Edit3 size={12} className="text-slate-400" />
             <label htmlFor="workbench-note" className="text-[11px] font-semibold text-slate-600">
@@ -408,10 +384,7 @@ export default function QuestionWorkbench({
             placeholder="Jot down quick reminders, bullet points, or edge cases..."
             className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50/50 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition"
           />
-        </div>
-
-        {/* Step Navigation Bar */}
-        <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-1">
+        </div>        <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-1">
           <button
             type="button"
             onClick={onPrevious}

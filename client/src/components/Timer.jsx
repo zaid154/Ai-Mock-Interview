@@ -32,7 +32,7 @@ export default function Timer({ minutes, onTimeUp, label = 'Time Remaining' }) {
   const isWarn = timeLeft < 45 && !isUrgent
 
   const badgeColor = isUrgent
-    ? 'bg-rose-50 text-rose-700 border-rose-300 animate-pulse'
+    ? 'bg-rose-50 text-rose-700 border-rose-300'
     : isWarn
     ? 'bg-amber-50 text-amber-700 border-amber-300'
     : 'bg-slate-100 text-slate-700 border-slate-200'

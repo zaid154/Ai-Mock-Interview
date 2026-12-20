@@ -57,7 +57,7 @@ export default function InterviewHUD({
 
           {tabSwitches > 0 && (
             <span
-              className="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md animate-pulse"
+              className="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md"
               title="Tab switches detected"
             >
               <span>Tab switches: {tabSwitches}</span>

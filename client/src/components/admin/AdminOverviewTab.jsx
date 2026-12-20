@@ -79,7 +79,6 @@ export default function AdminOverviewTab({ onNavigateTab, refreshKey = 0 }) {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Summary Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((card) => {
           const Icon = card.icon
@@ -100,10 +99,7 @@ export default function AdminOverviewTab({ onNavigateTab, refreshKey = 0 }) {
           )
         })}
       </div>
-
-      {/* Recent Activity Tables */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Recent Users */}
         <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <h2 className="text-sm font-bold text-slate-900 m-0">Recent Users</h2>
@@ -145,8 +141,6 @@ export default function AdminOverviewTab({ onNavigateTab, refreshKey = 0 }) {
             </div>
           )}
         </section>
-
-        {/* Recent Sessions */}
         <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <h2 className="text-sm font-bold text-slate-900 m-0">Recent Sessions</h2>

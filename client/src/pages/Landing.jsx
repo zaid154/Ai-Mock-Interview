@@ -81,13 +81,7 @@ export default function Landing() {
   const activeTrack = CAREER_TRACKS.find((t) => t.id === activeTrackId) || CAREER_TRACKS[0]
 
   return (
-    <div className="flex-1 flex flex-col bg-slate-50">
-      {/* =========================================================================
-          HERO SECTION: Clean, High-End Developer Studio
-         ========================================================================= */}
-      <section className="relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-20 bg-white border-b border-slate-200">
-        {/* Subtle Grid Background */}
-        <div
+    <div className="flex-1 flex flex-col bg-slate-50">      <section className="relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-20 bg-white border-b border-slate-200">        <div
           className="absolute inset-0 opacity-[0.35] pointer-events-none"
           style={{
             backgroundImage:
@@ -96,27 +90,16 @@ export default function Landing() {
           }}
         />
 
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 relative z-10 text-center">
-          {/* Eyebrow */}
-          <div className="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-medium mb-5">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 relative z-10 text-center">          <div className="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-medium mb-5">
             <span>Technical Interview Practice</span>
-          </div>
-
-          {/* Genuine Headline */}
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.14] mb-4">
+          </div>          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.14] mb-4">
             Master Your Technical Interviews. <br className="hidden sm:inline" />
             <span className="text-blue-600">With Real-Time AI Feedback.</span>
-          </h1>
-
-          {/* Subtitle */}
-          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed mb-7">
+          </h1>          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed mb-7">
             Prepare for your upcoming technical rounds. Practice real-world coding scenarios,
             system design questions, and STAR behavioral prompts. Answer using live speech dictation
             or text, and receive structured rubric evaluations to sharpen your delivery.
-          </p>
-
-          {/* Primary & Secondary Actions */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-8">
+          </p>          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-8">
             <Link
               to={user ? '/dashboard' : '/register'}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition cursor-pointer"
@@ -131,10 +114,7 @@ export default function Landing() {
               <Code2 size={15} className="text-slate-500" />
               <span>Explore Role Tracks</span>
             </a>
-          </div>
-
-          {/* Value Badges */}
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500 mb-12">
+          </div>          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500 mb-12">
             <div className="flex items-center gap-1.5">
               <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
               <span>Resume-based question generation</span>
@@ -147,14 +127,7 @@ export default function Landing() {
               <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
               <span>STAR framework answer structure &amp; scoring</span>
             </div>
-          </div>
-
-          {/* =========================================================================
-              PRODUCT PREVIEW (Mirrors actual InterviewHUD & Evaluation views)
-             ========================================================================= */}
-          <div className="w-full max-w-4xl mx-auto rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden text-left">
-            {/* Session Header — matches real InterviewHUD styling */}
-            <div className="bg-slate-50/80 border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          </div>          <div className="w-full max-w-4xl mx-auto rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden text-left">            <div className="bg-slate-50/80 border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight">
                   Backend Developer
@@ -169,10 +142,7 @@ export default function Landing() {
                   <Clock size={11} className="text-slate-500" />
                   14:22
                 </span>
-              </div>
-
-              {/* View Switcher */}
-              <div
+              </div>              <div
                 className="inline-flex items-center gap-1 bg-slate-200/60 p-0.5 rounded-lg text-xs self-start sm:self-auto"
                 role="tablist"
                 aria-label="Preview view"
@@ -210,9 +180,7 @@ export default function Landing() {
 
             {/* View A: Question & Answer (mirrors QuestionWorkbench) */}
             {heroMockMode === 'workbench' ? (
-              <div className="p-4 sm:p-6 space-y-4">
-                {/* Question Index & Progress Pills */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="p-4 sm:p-6 space-y-4">                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
                       Question 2 of 5
@@ -236,15 +204,9 @@ export default function Landing() {
                       </span>
                     ))}
                   </div>
-                </div>
-
-                {/* Question Prompt */}
-                <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed m-0">
+                </div>                <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed m-0">
                   &ldquo;How do you design an idempotent payment webhook processor that prevents duplicate ledger debits when network retries deliver the same event concurrently?&rdquo;
-                </p>
-
-                {/* Response Area */}
-                <div className="space-y-2">
+                </p>                <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                       <Layers size={13} className="text-blue-600" />
@@ -265,10 +227,7 @@ export default function Landing() {
                     </code>{' '}
                     to ensure pessimistic row locking.
                   </div>
-                </div>
-
-                {/* Input Support Note */}
-                <div className="flex items-center justify-between gap-3 pt-1 text-xs text-slate-500 flex-wrap">
+                </div>                <div className="flex items-center justify-between gap-3 pt-1 text-xs text-slate-500 flex-wrap">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-600 font-medium">
                     <Mic size={13} className="text-slate-500" />
                     Voice dictation or text editor
@@ -296,10 +255,7 @@ export default function Landing() {
                   <span className="text-xs text-slate-500">
                     Sample rubric evaluation
                   </span>
-                </div>
-
-                {/* Dimension Scores */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                </div>                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="p-3.5 rounded-lg border border-slate-200 bg-slate-50 space-y-2">
                     <div className="flex justify-between items-center">
                       <span className="text-slate-700 font-medium">Technical Depth &amp; Locking</span>
@@ -319,10 +275,7 @@ export default function Landing() {
                       <div className="h-full bg-blue-600 rounded-full w-[80%]" />
                     </div>
                   </div>
-                </div>
-
-                {/* Engineering Rubric Feedback — matches QuestionEvaluationList */}
-                <div className="p-4 rounded-lg bg-blue-50/70 border border-blue-200/80 space-y-1.5">
+                </div>                <div className="p-4 rounded-lg bg-blue-50/70 border border-blue-200/80 space-y-1.5">
                   <div className="flex items-center gap-1.5 text-blue-700 font-bold text-xs uppercase tracking-wider">
                     <Lightbulb size={14} />
                     <span>Engineering Rubric &amp; Trade-off Analysis</span>
@@ -332,10 +285,7 @@ export default function Landing() {
                   </p>
                 </div>
               </div>
-            )}
-
-            {/* Preview Footer Bar */}
-            <div className="bg-slate-50 px-4 sm:px-6 py-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+            )}            <div className="bg-slate-50 px-4 sm:px-6 py-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
               <span className="text-slate-500">
                 Ready to practice with your own resume or target role?
               </span>
@@ -349,12 +299,7 @@ export default function Landing() {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 2: ROLE TRACKS & PRACTICE QUESTIONS
-         ========================================================================= */}
-      <section id="tracks" className="py-14 sm:py-20 bg-slate-50 border-b border-slate-200">
+      </section>      <section id="tracks" className="py-14 sm:py-20 bg-slate-50 border-b border-slate-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-xl mx-auto mb-8">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
@@ -363,10 +308,7 @@ export default function Landing() {
             <p className="text-xs sm:text-sm text-slate-500">
               Select a discipline to preview sample interview questions and key evaluation areas.
             </p>
-          </div>
-
-          {/* Track Selector Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-8" role="tablist">
+          </div>          <div className="flex flex-wrap items-center justify-center gap-2 mb-8" role="tablist">
             {CAREER_TRACKS.map((t) => {
               const Icon = t.icon
               const isSelected = t.id === activeTrackId
@@ -388,10 +330,7 @@ export default function Landing() {
                 </button>
               )
             })}
-          </div>
-
-          {/* Clean Interview Question Card */}
-          <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+          </div>          <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -414,20 +353,14 @@ export default function Landing() {
                 <span>Practice This Track</span>
                 <ArrowRight size={13} />
               </Link>
-            </div>
-
-            {/* Question Box */}
-            <div className="my-5 p-4 sm:p-5 rounded-lg bg-slate-50 border border-slate-200">
+            </div>            <div className="my-5 p-4 sm:p-5 rounded-lg bg-slate-50 border border-slate-200">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-2">
                 Sample Interview Question:
               </span>
               <p className="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">
                 &ldquo;{activeTrack.sampleQuestion}&rdquo;
               </p>
-            </div>
-
-            {/* Key Topics */}
-            <div className="mb-6">
+            </div>            <div className="mb-6">
               <span className="text-xs font-semibold text-slate-700 block mb-2.5">
                 Key Topics Evaluated:
               </span>
@@ -442,10 +375,7 @@ export default function Landing() {
                   </span>
                 ))}
               </div>
-            </div>
-
-            {/* How You Practice Banner */}
-            <div className="pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-600">
+            </div>            <div className="pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-600">
               <div className="flex items-start gap-2.5">
                 <Mic size={15} className="text-blue-600 mt-0.5 shrink-0" />
                 <div>
@@ -470,12 +400,7 @@ export default function Landing() {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 3: BOTTOM CTA
-         ========================================================================= */}
-      <section className="py-14 sm:py-20 bg-slate-950 text-white text-center relative overflow-hidden">
+      </section>      <section className="py-14 sm:py-20 bg-slate-950 text-white text-center relative overflow-hidden">
         <div
           className="absolute inset-0 opacity-[0.25] pointer-events-none"
           style={{
@@ -493,7 +418,7 @@ export default function Landing() {
           </p>
           <Link
             to={user ? '/dashboard' : '/register'}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-lg shadow-md hover:shadow-lg transition cursor-pointer"
+            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-lg shadow-sm transition cursor-pointer"
           >
             <span>{user ? 'Return to Dashboard' : 'Start Practicing Now'}</span>
             <ArrowRight size={15} />

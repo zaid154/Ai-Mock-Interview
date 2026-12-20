@@ -26,17 +26,16 @@ export default function AdminUserDetailsModal({ details, loading, onClose }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40"
       onMouseDown={onClose}
     >
       <div
-        className="w-full max-w-2xl max-h-[85vh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden"
+        className="w-full max-w-2xl max-h-[85vh] bg-white rounded-2xl border border-slate-200 shadow-lg flex flex-col overflow-hidden"
         onMouseDown={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label="User details"
       >
-        {/* Header */}
         <div className="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -81,8 +80,6 @@ export default function AdminUserDetailsModal({ details, loading, onClose }) {
             <X size={16} />
           </button>
         </div>
-
-        {/* Body */}
         <div className="p-5 overflow-y-auto space-y-5 text-xs">
           {loading || !user ? (
             <div className="py-10 text-center text-slate-400 font-mono">Loading user details...</div>
@@ -97,8 +94,6 @@ export default function AdminUserDetailsModal({ details, loading, onClose }) {
                   </div>
                 </div>
               )}
-
-              {/* Quick Stats */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
                   <div className="text-[10px] font-semibold text-slate-500 uppercase">Sessions</div>
@@ -125,8 +120,6 @@ export default function AdminUserDetailsModal({ details, loading, onClose }) {
                   </div>
                 </div>
               </div>
-
-              {/* Account Meta */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-lg border border-slate-200 bg-white">
                 <div>
                   <span className="text-[10px] font-semibold text-slate-400 uppercase block">Joined</span>
@@ -146,8 +139,6 @@ export default function AdminUserDetailsModal({ details, loading, onClose }) {
                   </div>
                 )}
               </div>
-
-              {/* Recent Interviews */}
               <div>
                 <h4 className="text-xs font-bold text-slate-900 mb-2">Recent Interviews</h4>
                 {recentInterviews.length === 0 ? (

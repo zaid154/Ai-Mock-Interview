@@ -139,9 +139,7 @@ export default function Results() {
   const v = verdict(overallPercent)
 
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex-1 flex flex-col w-full">
-      {/* --- Results Header --- */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200 mb-6">
+    <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex-1 flex flex-col w-full">      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1.5 flex-wrap">
             <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200/80 px-2.5 py-0.5 rounded-full">
@@ -182,10 +180,7 @@ export default function Results() {
             <LayoutDashboard size={14} /> Dashboard
           </Link>
         </div>
-      </div>
-
-      {/* --- Scorecard Highlight Metrics --- */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      </div>      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
             Overall Readiness Score
@@ -230,18 +225,12 @@ export default function Results() {
             {interview.experience ? `${interview.experience} level session` : 'Practice session'}
           </div>
         </div>
-      </div>
-
-      {/* --- Visual Bar Chart --- */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs mb-8">
+      </div>      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs mb-8">
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-4">
           Per-Question Score Breakdown (0 - 10 Scale)
         </h3>
         <ScoreChart questions={interview.questions} />
-      </div>
-
-      {/* --- Candidate Notes --- */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs mb-8">
+      </div>      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs mb-8">
         <div className="flex items-center justify-between mb-2">
           <label htmlFor="session-notes" className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
             <FileText size={14} className="text-blue-600" />
@@ -264,10 +253,7 @@ export default function Results() {
           placeholder="Reflect on this interview: What technical gaps did you notice? Which algorithms or architecture patterns will you review next?"
           className="w-full p-3 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white"
         />
-      </div>
-
-      {/* --- Question-by-Question Deep Dive --- */}
-      <div>
+      </div>      <div>
         <h2 className="text-lg font-bold text-slate-900 mb-4">
           Detailed Question Rubrics &amp; Model Solutions
         </h2>

@@ -24,19 +24,9 @@ api.interceptors.request.use((config) => {
 // Guarantees a safe string is always returned (never returns an object, preventing React error #31).
 export function apiError(err, fallback = 'Something went wrong') {
   if (axios.isAxiosError(err)) {
-    const data = err.response?.data
-    // 1. Raw string response
-    if (typeof data === 'string' && data.trim()) return data.trim()
-    // 2. Standard backend error property (e.g. { error: "User not found" })
-    if (typeof data?.error === 'string' && data.error.trim()) return data.error.trim()
-    // 3. Nested error object from Vercel / edge proxies (e.g. { error: { code: '404', message: 'The page could not be found' } })
-    if (typeof data?.error?.message === 'string' && data.error.message.trim()) {
+    const data = err.response?.data    if (typeof data === 'string' && data.trim()) return data.trim()    if (typeof data?.error === 'string' && data.error.trim()) return data.error.trim()    if (typeof data?.error?.message === 'string' && data.error.message.trim()) {
       return data.error.message.trim()
-    }
-    // 4. Standard message property (e.g. { message: "Internal server error" })
-    if (typeof data?.message === 'string' && data.message.trim()) return data.message.trim()
-    // 5. Friendly status-based message if response has no text
-    if (err.response?.status === 404) {
+    }    if (typeof data?.message === 'string' && data.message.trim()) return data.message.trim()    if (err.response?.status === 404) {
       return 'API endpoint not found (404). Please ensure the backend server is running and VITE_API_URL is configured.'
     }
     if (err.response?.status === 502 || err.response?.status === 503) {

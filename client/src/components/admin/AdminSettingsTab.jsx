@@ -329,7 +329,7 @@ export default function AdminSettingsTab({ refreshKey = 0 }) {
           <button
             type="submit"
             disabled={sendingEmail}
-            className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50 shrink-0"
+            className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer disabled:opacity-50 shrink-0"
           >
             {sendingEmail ? 'Sending...' : 'Send Test Email'}
           </button>

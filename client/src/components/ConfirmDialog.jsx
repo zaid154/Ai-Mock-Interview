@@ -54,9 +54,9 @@ function Dialog({ dialog, onCancel, onOk }) {
   const title = dialog.title || (dialog.mode === 'prompt' ? 'Enter value' : 'Are you sure?')
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in" onMouseDown={onCancel}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 animate-in fade-in" onMouseDown={onCancel}>
       <form
-        className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-6 shadow-2xl animate-in zoom-in-95 duration-150"
+        className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-6 shadow-md"
         onMouseDown={(e) => e.stopPropagation()}
         onSubmit={submit}
       >
