@@ -16,10 +16,15 @@ const app = express()
 
 app.set('trust proxy', 1)
 
-const allowedOrigins = (process.env.CLIENT_URL || '')
-  .split(',')
-  .map((origin) => origin.trim().replace(/\/$/, ''))
-  .filter(Boolean)
+const allowedOrigins = Array.from(
+  new Set([
+    'https://mockmate-pro.vercel.app',
+    ...(process.env.CLIENT_URL || '')
+      .split(',')
+      .map((origin) => origin.trim().replace(/\/$/, ''))
+      .filter(Boolean),
+  ])
+)
 
 app.use(helmet())
 
@@ -61,10 +66,10 @@ app.use(
         isDev &&
         (cleanOrigin.startsWith('http://localhost:') || cleanOrigin.startsWith('http://127.0.0.1:'))
 
-      if (isAllowedList || isLocalOrigin || (isDev && allowedOrigins.length === 0)) {
+      if (isAllowedList || isLocalOrigin || isDev) {
         return callback(null, true)
       }
-      return callback(new Error(`CORS policy violation: Origin ${origin} not allowed`))
+      return callback(null, false)
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
