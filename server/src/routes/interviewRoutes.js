@@ -3,7 +3,7 @@ const multer = require('multer')
 const rateLimit = require('express-rate-limit')
 const { z } = require('zod')
 const { validate } = require('../middleware/validateMiddleware')
-const { requireAuth } = require('../middleware/authMiddleware')
+const { requireAuth, optionalAuth } = require('../middleware/authMiddleware')
 const { wrap } = require('../utils/asyncHandler')
 const {
   MAX_ANSWER_CHARS,
@@ -27,7 +27,14 @@ const aiLimiter = rateLimit({
   legacyHeaders: false,
 })
 
-router.use(requireAuth) // all interview routes require a signed-in user
+const guestStartLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isDev ? 30 : 5,
+  skip: (req) => Boolean(req.userId),
+  message: { error: 'Guest session limit reached. Sign in to start more interviews.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
 
 // Resume upload: keep the PDF in memory (no disk) and cap it at 5 MB.
 const upload = multer({
@@ -80,15 +87,15 @@ const notesSchema = z.object({
   questionIndex: z.coerce.number().int().min(0).max(MAX_QUESTIONS_PER_SESSION - 1).optional(),
 })
 
-router.post('/', validate(startSchema), wrap(interview.startInterview))
-router.get('/', wrap(interview.listInterviews))
-router.get('/resume/active', wrap(interview.getActiveResume))
-router.delete('/resume/active', wrap(interview.removeActiveResume))
-router.post('/resume', upload.single('resume'), wrap(interview.uploadResume))
-router.get('/:id', wrap(interview.getInterview))
-router.post('/:id/probe', aiLimiter, validate(probeSchema), wrap(interview.probeFollowUp))
-router.post('/:id/submit', aiLimiter, validate(submitSchema), wrap(interview.submitInterview))
-router.patch('/:id/notes', validate(notesSchema), wrap(interview.updateNotes))
-router.delete('/:id', wrap(interview.deleteInterview))
+router.post('/', optionalAuth, guestStartLimiter, validate(startSchema), wrap(interview.startInterview))
+router.get('/', requireAuth, wrap(interview.listInterviews))
+router.get('/resume/active', requireAuth, wrap(interview.getActiveResume))
+router.delete('/resume/active', requireAuth, wrap(interview.removeActiveResume))
+router.post('/resume', requireAuth, upload.single('resume'), wrap(interview.uploadResume))
+router.get('/:id', optionalAuth, wrap(interview.getInterview))
+router.post('/:id/probe', optionalAuth, aiLimiter, validate(probeSchema), wrap(interview.probeFollowUp))
+router.post('/:id/submit', optionalAuth, aiLimiter, validate(submitSchema), wrap(interview.submitInterview))
+router.patch('/:id/notes', optionalAuth, validate(notesSchema), wrap(interview.updateNotes))
+router.delete('/:id', requireAuth, wrap(interview.deleteInterview))
 
 module.exports = router

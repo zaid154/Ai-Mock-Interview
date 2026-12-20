@@ -32,7 +32,11 @@ const questionSchema = new Schema(
 
 const interviewSchema = new Schema(
   {
-    user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    user: { type: Schema.Types.ObjectId, ref: 'User', default: null, index: true },
+    isGuest: { type: Boolean, default: false, index: true },
+    guestToken: { type: String, default: null, select: false },
+    // MongoDB automatically deletes guest interviews 24 hours after creation.
+    expiresAt: { type: Date, default: null, index: { expireAfterSeconds: 0 } },
     role: { type: String, required: true },
     category: { type: String, default: 'General' },
     experience: { type: String, default: 'Fresher' },

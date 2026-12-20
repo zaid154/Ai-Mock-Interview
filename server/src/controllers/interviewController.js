@@ -2,8 +2,26 @@ const crypto = require('crypto')
 const Interview = require('../models/interviewModel')
 const User = require('../models/userModel')
 const Resume = require('../models/resumeModel')
+const { getSetting } = require('../utils/settingsUtils')
 const { generateQuestions, generateQuiz, evaluateInterview, extractResumeContext, getFastQuestions, generateFollowUpProbe } = require('../services/aiService')
 const { MAX_ANSWER_CHARS, MAX_NOTE_CHARS, MAX_SESSION_NOTES_CHARS, sanitizeUntrustedText } = require('../utils/aiSecurity')
+
+const GUEST_TTL_MS = 24 * 60 * 60 * 1000
+
+async function guestModeEnabled() {
+  const value = await getSetting('allowGuestInterviews', true)
+  return value === true || value === 'true'
+}
+
+async function findAccessibleInterview(req, id) {
+  if (req.userId) {
+    return Interview.findOne({ _id: id, user: req.userId })
+  }
+  if (!(await guestModeEnabled())) return null
+  const token = String(req.get('x-guest-token') || '').trim()
+  if (!token) return null
+  return Interview.findOne({ _id: id, isGuest: true, guestToken: token })
+}
 
 function computeScoreMeta(questions = []) {
   if (!Array.isArray(questions) || questions.length === 0) return null
@@ -15,7 +33,8 @@ function computeScoreMeta(questions = []) {
 }
 
 function publicInterview(interview) {
-  const obj = interview.toObject ? interview.toObject() : interview
+  const obj = interview.toObject ? interview.toObject() : { ...interview }
+  delete obj.guestToken
   if (obj.mode === 'quiz' && obj.status !== 'completed') {
     obj.questions = obj.questions.map((q) => ({ ...q, correctIndex: undefined }))
   } else if (Array.isArray(obj.questions)) {
@@ -57,12 +76,18 @@ const syncUserResume = async (userId, resumeId, fileName, text) => {
 }
 
 async function startInterview(req, res) {
-  const { role, difficulty, count = 5, experience, mode = 'questions', category = 'General', timerMinutes = 0, questions: preGenerated } = req.body
-  const activeResume = await Resume.findOne({ user: req.userId, isActive: true })
+  const isGuest = !req.userId
+  if (isGuest && !(await guestModeEnabled())) {
+    return res.status(403).json({ error: 'Guest interviews are disabled. Please sign in to continue.' })
+  }
+
+  const { role, difficulty, experience, mode = 'questions', category = 'General', timerMinutes = 0, questions: preGenerated } = req.body
+  const count = isGuest ? Math.min(Number(req.body.count) || 5, 5) : (Number(req.body.count) || 5)
+  const activeResume = isGuest ? null : await Resume.findOne({ user: req.userId, isActive: true })
   const hasResume = Boolean(activeResume)
   if (!hasResume && !role) return res.status(400).json({ error: 'Tell us the role you want to practise for' })
 
-  let questions = preGenerated
+  let questions = isGuest ? null : preGenerated
   if (!Array.isArray(questions) || !questions.length) {
     if (mode === 'quiz') {
       try {
@@ -84,8 +109,12 @@ async function startInterview(req, res) {
     }
   }
 
+  const guestToken = isGuest ? crypto.randomBytes(16).toString('hex') : null
   const interview = await Interview.create({
-    user: req.userId,
+    user: isGuest ? null : req.userId,
+    isGuest,
+    guestToken,
+    expiresAt: isGuest ? new Date(Date.now() + GUEST_TTL_MS) : null,
     role: role || (hasResume ? 'Fullstack Developer' : 'Software Engineer'),
     category,
     experience,
@@ -96,7 +125,10 @@ async function startInterview(req, res) {
     status: 'in_progress',
     questions,
   })
-  res.status(201).json({ interview: publicInterview(interview) })
+  res.status(201).json({
+    interview: publicInterview(interview),
+    ...(guestToken ? { guestToken } : {}),
+  })
 }
 
 function computeRubricAverages(interviews = []) {
@@ -156,13 +188,13 @@ async function listInterviews(req, res) {
 }
 
 async function getInterview(req, res) {
-  const interview = await Interview.findOne({ _id: req.params.id, user: req.userId })
+  const interview = await findAccessibleInterview(req, req.params.id)
   if (!interview) return res.status(404).json({ error: 'Interview not found' })
   res.json({ interview: publicInterview(interview) })
 }
 
 async function submitInterview(req, res) {
-  const interview = await Interview.findOne({ _id: req.params.id, user: req.userId })
+  const interview = await findAccessibleInterview(req, req.params.id)
   if (!interview) return res.status(404).json({ error: 'Interview not found' })
   if (interview.status === 'completed') return res.status(400).json({ error: 'This interview has already been submitted' })
 
@@ -219,7 +251,7 @@ async function submitInterview(req, res) {
 
 async function probeFollowUp(req, res) {
   const { questionIndex, answer, candidateAnswer } = req.body
-  const interview = await Interview.findOne({ _id: req.params.id, user: req.userId })
+  const interview = await findAccessibleInterview(req, req.params.id)
   const q = interview?.questions?.[questionIndex]
   if (!interview || !q) return res.status(404).json({ error: 'Interview or question not found' })
 
@@ -232,7 +264,7 @@ async function probeFollowUp(req, res) {
 
 async function updateNotes(req, res) {
   const { notes, questionIndex } = req.body
-  const interview = await Interview.findOne({ _id: req.params.id, user: req.userId })
+  const interview = await findAccessibleInterview(req, req.params.id)
   if (!interview) return res.status(404).json({ error: 'Interview not found' })
 
   if (typeof questionIndex === 'number' && interview.questions[questionIndex]) {

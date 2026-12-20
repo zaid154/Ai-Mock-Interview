@@ -17,7 +17,8 @@ MockMate AI helps developers practice technical interviews across Frontend, Back
 - **Transparent Rubric Feedback:** Detailed 4-pillar rubric breakdown (Technical Accuracy, Depth & Trade-offs, Structure & Flow, Communication) with server-verified percentage scoring and model answers.
 - **Resume-Tailored Practice:** Optional PDF resume upload extracts candidate tech skills to formulate targeted technical scenarios.
 - **Curated Question Bookmarks:** Save tough technical questions with ideal answers for quick revision before real interviews.
-- **Role-Based Admin Console:** Dedicated `/admin` console for overview metrics, user management (details modal, verify, force sign-out, block/unblock, role changes, delete), fallback question bank management, Gemini API key health checks, and email delivery diagnostics.
+- **Role-Based Admin Console:** Dedicated `/admin` console for overview metrics, user management (details modal, verify, force sign-out, block/unblock, role changes, delete), fallback question bank management, Gemini API key health checks, email delivery diagnostics, and the Guest Interview Mode toggle.
+- **Guest Interview Mode:** Optional sign-in-free practice (admin-toggleable via `allowGuestInterviews`), capped at 5 questions with no resume upload, isolated via `X-Guest-Token`, and auto-deleted after 24 hours by a MongoDB TTL index.
 - **AI Safety & Input Hardening:** Character caps (3,000 chars per answer), Zod validation, per-user AI rate limiting, prompt-injection isolation (`systemInstruction` + nonce XML boundaries), and gibberish short-circuiting.
 - **Clean White & Royal Blue Interface:** Responsive, lightweight Tailwind CSS interface.
 
@@ -150,17 +151,19 @@ npm run dev
 | `POST` | `/api/auth/login` | Authenticate user & issue JWT | No |
 | `POST` | `/api/auth/verify-otp` | Verify email confirmation code | No |
 | `POST` | `/api/auth/forgot-password` | Request password reset code | No |
+| `GET` | `/api/auth/verification-settings` | Fetch public auth & guest-mode toggles | No |
 | `GET` | `/api/auth/me` | Fetch currently authenticated user | Yes (Bearer/Cookie) |
 | `PATCH` | `/api/auth/profile` | Update user name, bio, or avatar | Yes (Bearer/Cookie) |
 | `GET` | `/api/interviews` | List user sessions & real rubric averages | Yes (Bearer/Cookie) |
-| `POST` | `/api/interviews` | Start interview session (Gemini or fallback bank) | Yes (Bearer/Cookie) |
-| `GET` | `/api/interviews/:id` | Get interview session details & score metadata | Yes (Bearer/Cookie) |
-| `POST` | `/api/interviews/:id/probe` | Generate follow-up probe (AI rate limited) | Yes (Bearer/Cookie) |
-| `POST` | `/api/interviews/:id/submit` | Submit answers for rubric scoring (AI rate limited) | Yes (Bearer/Cookie) |
+| `POST` | `/api/interviews` | Start interview session (Gemini or fallback bank) | Optional (Guest capped at 5 Qs) |
+| `GET` | `/api/interviews/:id` | Get interview session details & score metadata | Bearer/Cookie or `X-Guest-Token` |
+| `POST` | `/api/interviews/:id/probe` | Generate follow-up probe (AI rate limited) | Bearer/Cookie or `X-Guest-Token` |
+| `POST` | `/api/interviews/:id/submit` | Submit answers for rubric scoring (AI rate limited) | Bearer/Cookie or `X-Guest-Token` |
+| `PATCH` | `/api/interviews/:id/notes` | Save per-question or session scratchpad notes | Bearer/Cookie or `X-Guest-Token` |
 | `GET` | `/api/bookmarks` | Retrieve saved practice questions | Yes (Bearer/Cookie) |
 | `POST` | `/api/bookmarks/toggle` | Save or remove a question bookmark | Yes (Bearer/Cookie) |
 | `DELETE` | `/api/bookmarks/:id` | Remove question bookmark | Yes (Bearer/Cookie) |
-| `GET` | `/api/admin/overview` | Platform summary metrics & recent activity | Yes (Admin) |
+| `GET` | `/api/admin/overview` | Platform summary metrics (excludes guest sessions) | Yes (Admin) |
 | `GET` | `/api/admin/users` | Search/filter users (role, status) | Yes (Admin) |
 | `GET` | `/api/admin/users/:id` | User details, stats & recent interviews | Yes (Admin) |
 | `PATCH` | `/api/admin/users/:id/role` | Promote or demote user role | Yes (Admin) |
@@ -169,7 +172,7 @@ npm run dev
 | `POST` | `/api/admin/users/:id/sign-out` | Force revoke user active JWT sessions | Yes (Admin) |
 | `DELETE` | `/api/admin/users/:id` | Delete user and cascade-clean records | Yes (Admin) |
 | `GET/POST/DELETE` | `/api/admin/questions` | Manage offline fallback question bank | Yes (Admin) |
-| `GET/PATCH` | `/api/admin/settings` | Auth verification policy & service status | Yes (Admin) |
+| `GET/PATCH` | `/api/admin/settings` | Guest mode toggle, verification policy & service status | Yes (Admin) |
 | `POST/DELETE` | `/api/admin/api-keys` | Manage & health-check DB Gemini API keys | Yes (Admin) |
 | `POST` | `/api/admin/email/test` | Send live email delivery diagnostic test | Yes (Admin) |
 

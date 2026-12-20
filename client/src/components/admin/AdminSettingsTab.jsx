@@ -2,13 +2,16 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { KeyRound, Mail, Plus, Trash2, Activity, CheckCircle2, AlertCircle } from 'lucide-react'
 import api, { apiError } from '../../lib/api'
+import { useAuth } from '../../context/AuthContext'
 import { useConfirm } from '../ConfirmDialog'
 
 export default function AdminSettingsTab({ refreshKey = 0 }) {
+  const { setAllowGuestInterviews } = useAuth()
   const { confirm } = useConfirm()
 
   const [loading, setLoading] = useState(true)
   const [verificationRequired, setVerificationRequired] = useState(false)
+  const [guestInterviewsEnabled, setGuestInterviewsEnabled] = useState(true)
   const [apiKeys, setApiKeys] = useState([])
   const [emailStatus, setEmailStatus] = useState(null)
   const [healthResults, setHealthResults] = useState({})
@@ -26,6 +29,9 @@ export default function AdminSettingsTab({ refreshKey = 0 }) {
     try {
       const res = await api.get('/admin/settings')
       setVerificationRequired(Boolean(res.data.settings?.verificationRequired))
+      const guestOn = res.data.settings?.allowGuestInterviews !== false
+      setGuestInterviewsEnabled(guestOn)
+      setAllowGuestInterviews(guestOn)
       setApiKeys(res.data.apiKeys || [])
       setEmailStatus(res.data.emailStatus || null)
     } catch (err) {
@@ -46,6 +52,20 @@ export default function AdminSettingsTab({ refreshKey = 0 }) {
       setVerificationRequired(nextValue)
       toast.success(
         nextValue ? 'Email verification is now required' : 'Email verification is now optional'
+      )
+    } catch (err) {
+      toast.error(apiError(err, 'Could not update setting'))
+    }
+  }
+
+  async function handleToggleGuestInterviews() {
+    const nextValue = !guestInterviewsEnabled
+    try {
+      await api.patch('/admin/settings', { allowGuestInterviews: nextValue })
+      setGuestInterviewsEnabled(nextValue)
+      setAllowGuestInterviews(nextValue)
+      toast.success(
+        nextValue ? 'Guest interviews enabled' : 'Guest interviews disabled'
       )
     } catch (err) {
       toast.error(apiError(err, 'Could not update setting'))
@@ -145,27 +165,50 @@ export default function AdminSettingsTab({ refreshKey = 0 }) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Auth Policy */}
-      <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs flex items-center justify-between gap-4">
-        <div>
-          <h2 className="text-sm font-bold text-slate-900 mb-1">Require Email Verification</h2>
-          <p className="text-xs text-slate-500 m-0">
-            When enabled, users must verify their email via OTP before accessing the dashboard.
-          </p>
+      <section className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 shadow-2xs">
+        <div className="p-5 flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 mb-1">Allow Guest Interviews</h2>
+            <p className="text-xs text-slate-500 m-0">
+              Let visitors start interviews without signing in (max 5 questions, no resume upload, auto-expires in 24h).
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleToggleGuestInterviews}
+            aria-pressed={guestInterviewsEnabled}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer shrink-0 ${
+              guestInterviewsEnabled
+                ? 'bg-blue-600 border-blue-600 text-white hover:bg-blue-700'
+                : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            {guestInterviewsEnabled ? 'Enabled' : 'Disabled'}
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={handleToggleVerification}
-          aria-pressed={verificationRequired}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer shrink-0 ${
-            verificationRequired
-              ? 'bg-blue-600 border-blue-600 text-white hover:bg-blue-700'
-              : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
-          }`}
-        >
-          {verificationRequired ? 'Enabled' : 'Disabled'}
-        </button>
+        <div className="p-5 flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 mb-1">Require Email Verification</h2>
+            <p className="text-xs text-slate-500 m-0">
+              When enabled, users must verify their email via OTP before accessing the dashboard.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleToggleVerification}
+            aria-pressed={verificationRequired}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer shrink-0 ${
+              verificationRequired
+                ? 'bg-blue-600 border-blue-600 text-white hover:bg-blue-700'
+                : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            {verificationRequired ? 'Enabled' : 'Disabled'}
+          </button>
+        </div>
       </section>
 
       {/* Gemini API Key Pool */}

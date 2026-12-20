@@ -7,11 +7,13 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [requireEmailVerification, setRequireEmailVerification] = useState(null)
+  const [allowGuestInterviews, setAllowGuestInterviews] = useState(false)
 
   async function refreshVerificationSetting() {
     try {
       const { data } = await api.get('/auth/verification-settings')
       setRequireEmailVerification(data.requireEmailVerification === true)
+      setAllowGuestInterviews(data.allowGuestInterviews === true)
       return data.requireEmailVerification === true
     } catch {
       return false
@@ -26,6 +28,8 @@ export function AuthProvider({ children }) {
       .then(([res]) => {
         if (res?.data?.user) {
           setUser(res.data.user)
+        } else if (res?.status === 401 || res?.status === 403) {
+          localStorage.removeItem('mockmate_token')
         }
       })
       .finally(() => setLoading(false))
@@ -90,6 +94,8 @@ export function AuthProvider({ children }) {
         completeRegistration,
         refreshUser,
         requireEmailVerification,
+        allowGuestInterviews,
+        setAllowGuestInterviews,
         refreshVerificationSetting,
       }}
     >

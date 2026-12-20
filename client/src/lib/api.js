@@ -11,10 +11,17 @@ const api = axios.create({
 
 // Automatically attach Bearer token header if present in localStorage
 api.interceptors.request.use((config) => {
-  if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+  if (typeof window !== 'undefined') {
     const token = localStorage.getItem('mockmate_token')
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
+    }
+    if (typeof config.url === 'string') {
+      const match = config.url.match(/^\/interviews\/([a-f0-9]{24})(?:\/|$)/i)
+      const guestToken = match ? sessionStorage.getItem(`guest_token_${match[1]}`) : null
+      if (guestToken) {
+        config.headers['X-Guest-Token'] = guestToken
+      }
     }
   }
   return config

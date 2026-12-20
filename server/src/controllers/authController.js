@@ -73,9 +73,13 @@ async function login(req, res) {
 }
 
 async function verificationSettings(_req, res) {
-  const verificationRequired = await getSetting('verificationRequired', false)
+  const [verificationRequired, allowGuestInterviews] = await Promise.all([
+    getSetting('verificationRequired', false),
+    getSetting('allowGuestInterviews', true),
+  ])
   res.json({
     requireEmailVerification: verificationRequired === true || verificationRequired === 'true',
+    allowGuestInterviews: allowGuestInterviews === true || allowGuestInterviews === 'true',
   })
 }
 

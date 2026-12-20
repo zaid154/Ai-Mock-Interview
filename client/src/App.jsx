@@ -51,7 +51,7 @@ export default function App() {
           <Route
             path="/practice"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowGuest>
                 <Practice />
               </ProtectedRoute>
             }
@@ -59,7 +59,7 @@ export default function App() {
           <Route
             path="/interview/:id"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowGuest>
                 <Interview />
               </ProtectedRoute>
             }
@@ -67,7 +67,7 @@ export default function App() {
           <Route
             path="/results/:id"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowGuest>
                 <Results />
               </ProtectedRoute>
             }

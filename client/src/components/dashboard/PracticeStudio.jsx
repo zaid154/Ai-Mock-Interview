@@ -67,8 +67,10 @@ export default function PracticeStudio({
   createSession,
   busy,
   onCancel,
+  isGuest = false,
 }) {
   const currentCount = Number(numQuestions) || 5
+  const questionCounts = isGuest ? [3, 5] : QUESTION_COUNTS
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownRef = useRef(null)
 
@@ -284,8 +286,8 @@ export default function PracticeStudio({
                     {currentCount} Qs
                   </span>
                 </div>
-                <div className="grid grid-cols-4 gap-1" role="radiogroup">
-                  {QUESTION_COUNTS.map((cnt) => {
+                <div className={`grid ${isGuest ? 'grid-cols-2' : 'grid-cols-4'} gap-1`} role="radiogroup">
+                  {questionCounts.map((cnt) => {
                     const isSelected = currentCount === cnt
                     return (
                       <button
@@ -343,7 +345,11 @@ export default function PracticeStudio({
             </div>
           </div>
         </div>        <div className="px-5 sm:px-6 py-3.5 bg-slate-50/70 border-t border-slate-200/80 rounded-b-xl flex flex-col sm:flex-row items-center justify-between gap-3">          <div className="w-full sm:w-auto">
-            {resumeFileName ? (
+            {isGuest ? (
+              <span className="text-xs text-slate-500">
+                Guest mode (up to 5 questions) &mdash; sign in to save history or upload a resume PDF.
+              </span>
+            ) : resumeFileName ? (
               <div className="inline-flex items-center gap-2 text-xs bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200">
                 <FileCheck size={14} className="text-emerald-600 shrink-0" />
                 <span className="font-medium truncate max-w-[200px]">{resumeFileName}</span>

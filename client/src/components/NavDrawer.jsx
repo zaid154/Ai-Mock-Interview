@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { X, LogOut, LayoutDashboard, Code2, Bookmark, User, Home, ShieldCheck } from 'lucide-react'
 
-export default function NavDrawer({ isOpen, onClose, user, logout }) {
+export default function NavDrawer({ isOpen, onClose, user, logout, allowGuestInterviews = false }) {
   if (!isOpen) return null
 
   function handleLogout() {
@@ -91,13 +91,15 @@ export default function NavDrawer({ isOpen, onClose, user, logout }) {
                   >
                     <Code2 size={16} className="text-slate-400" /> Role Tracks
                   </a>
-                  <Link
-                    to="/practice"
-                    onClick={onClose}
-                    className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition"
-                  >
-                    <LayoutDashboard size={16} className="text-slate-400" /> Practice Studio
-                  </Link>
+                  {allowGuestInterviews && (
+                    <Link
+                      to="/practice"
+                      onClick={onClose}
+                      className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition"
+                    >
+                      <LayoutDashboard size={16} className="text-slate-400" /> Practice Studio
+                    </Link>
+                  )}
                 </>
               )}
             </nav>

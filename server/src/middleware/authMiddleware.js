@@ -52,4 +52,21 @@ async function requireAdmin(req, res, next) {
   next()
 }
 
-module.exports = { requireAuth, requireAdmin }
+async function optionalAuth(req, _res, next) {
+  const header = req.headers.authorization
+  const bearer = header && header.startsWith('Bearer ') ? header.slice(7) : undefined
+  const token = bearer || (req.cookies && req.cookies.token)
+  if (!token) return next()
+
+  try {
+    const payload = verifyToken(token)
+    const user = await User.findById(payload.sub).select('tokenVersion email isVerified isEmailVerified role isBlocked')
+    if (user && (user.tokenVersion || 0) === (payload.tv || 0) && !user.isBlocked) {
+      req.userId = payload.sub
+      req.user = user
+    }
+  } catch {}
+  next()
+}
+
+module.exports = { requireAuth, optionalAuth, requireAdmin }

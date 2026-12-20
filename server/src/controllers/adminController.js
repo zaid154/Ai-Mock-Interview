@@ -39,15 +39,15 @@ async function getOverview(_req, res) {
     User.countDocuments({ $or: [{ isEmailVerified: true }, { isVerified: true }] }),
     User.countDocuments({ isBlocked: true }),
     User.countDocuments({ role: 'admin' }),
-    Interview.countDocuments(),
-    Interview.find({ status: 'completed' }).select('overallScore questions').lean(),
+    Interview.countDocuments({ isGuest: { $ne: true } }),
+    Interview.find({ status: 'completed', isGuest: { $ne: true } }).select('overallScore questions').lean(),
     Question.countDocuments(),
     User.find()
       .sort({ createdAt: -1 })
       .limit(5)
       .select('name email role isVerified isEmailVerified isBlocked createdAt')
       .lean(),
-    Interview.find()
+    Interview.find({ isGuest: { $ne: true } })
       .sort({ createdAt: -1 })
       .limit(5)
       .populate('user', 'name email')
@@ -392,8 +392,9 @@ async function deleteQuestion(req, res) {
 }
 
 async function getSettings(_req, res) {
-  const [verificationRequired, apiKeys, emailStatus] = await Promise.all([
+  const [verificationRequired, allowGuestInterviews, apiKeys, emailStatus] = await Promise.all([
     getSetting('verificationRequired', false),
+    getSetting('allowGuestInterviews', true),
     getKeyPoolStatus(),
     getEmailStatus(),
   ])
@@ -401,6 +402,7 @@ async function getSettings(_req, res) {
   res.json({
     settings: {
       verificationRequired: verificationRequired === true || verificationRequired === 'true',
+      allowGuestInterviews: allowGuestInterviews === true || allowGuestInterviews === 'true',
     },
     apiKeys,
     emailStatus,
@@ -408,17 +410,40 @@ async function getSettings(_req, res) {
 }
 
 async function updateSettings(req, res) {
-  const { verificationRequired } = req.body
+  const { verificationRequired, allowGuestInterviews } = req.body
+  const updates = []
 
-  await Setting.findOneAndUpdate(
-    { key: 'verificationRequired' },
-    { value: Boolean(verificationRequired) },
-    { upsert: true, new: true }
-  )
+  if (typeof verificationRequired === 'boolean') {
+    updates.push(
+      Setting.findOneAndUpdate(
+        { key: 'verificationRequired' },
+        { value: verificationRequired },
+        { upsert: true, new: true }
+      )
+    )
+  }
+  if (typeof allowGuestInterviews === 'boolean') {
+    updates.push(
+      Setting.findOneAndUpdate(
+        { key: 'allowGuestInterviews' },
+        { value: allowGuestInterviews },
+        { upsert: true, new: true }
+      )
+    )
+  }
+  await Promise.all(updates)
+
+  const [savedVerify, savedGuest] = await Promise.all([
+    getSetting('verificationRequired', false),
+    getSetting('allowGuestInterviews', true),
+  ])
 
   res.json({
     ok: true,
-    settings: { verificationRequired: Boolean(verificationRequired) },
+    settings: {
+      verificationRequired: savedVerify === true || savedVerify === 'true',
+      allowGuestInterviews: savedGuest === true || savedGuest === 'true',
+    },
   })
 }
 

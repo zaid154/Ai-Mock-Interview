@@ -75,10 +75,11 @@ const CAREER_TRACKS = [
 ]
 
 export default function Landing() {
-  const { user } = useAuth()
+  const { user, loading, allowGuestInterviews } = useAuth()
   const [activeTrackId, setActiveTrackId] = useState(CAREER_TRACKS[0].id)
   const [heroMockMode, setHeroMockMode] = useState('workbench') // 'workbench' | 'scorecard'
   const activeTrack = CAREER_TRACKS.find((t) => t.id === activeTrackId) || CAREER_TRACKS[0]
+  const canPracticeNow = Boolean(user || allowGuestInterviews)
 
   return (
     <div className="flex-1 flex flex-col bg-slate-50">      <section className="relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-20 bg-white border-b border-slate-200">        <div
@@ -101,10 +102,18 @@ export default function Landing() {
             or text, and receive structured rubric evaluations to sharpen your delivery.
           </p>          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-8">
             <Link
-              to={user ? '/dashboard' : '/register'}
+              to={user ? '/dashboard' : allowGuestInterviews ? '/practice' : '/register'}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-lg shadow-sm hover:shadow transition cursor-pointer"
             >
-              <span>{user ? 'Go to Dashboard' : 'Start Practicing Free'}</span>
+              <span>
+                {user
+                  ? 'Go to Dashboard'
+                  : loading
+                  ? 'Start Practicing'
+                  : allowGuestInterviews
+                  ? 'Start Practicing Free'
+                  : 'Create Free Account'}
+              </span>
               <ArrowRight size={15} />
             </Link>
             <a
@@ -290,7 +299,7 @@ export default function Landing() {
                 Ready to practice with your own resume or target role?
               </span>
               <Link
-                to={user ? '/practice' : '/register'}
+                to={canPracticeNow ? '/practice' : '/register'}
                 className="font-semibold text-blue-600 hover:text-blue-700 hover:underline inline-flex items-center gap-1 shrink-0"
               >
                 <span>Open Practice Studio</span>
@@ -347,7 +356,7 @@ export default function Landing() {
               </div>
 
               <Link
-                to={user ? `/practice?track=${encodeURIComponent(activeTrack.targetRole)}` : '/register'}
+                to={canPracticeNow ? `/practice?track=${encodeURIComponent(activeTrack.targetRole)}` : '/register'}
                 className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-xs transition shrink-0 cursor-pointer"
               >
                 <span>Practice This Track</span>
@@ -417,7 +426,7 @@ export default function Landing() {
             Choose your target discipline or attach your resume to generate relevant questions and receive structured feedback.
           </p>
           <Link
-            to={user ? '/dashboard' : '/register'}
+            to={user ? '/dashboard' : allowGuestInterviews ? '/practice' : '/register'}
             className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-lg shadow-sm transition cursor-pointer"
           >
             <span>{user ? 'Return to Dashboard' : 'Start Practicing Now'}</span>

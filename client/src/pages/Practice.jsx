@@ -113,7 +113,9 @@ export default function Practice() {
       if (match) applyTrack(match)
     }
 
-    if (user?.resumeFileName) {
+    if (!user) return undefined
+
+    if (user.resumeFileName) {
       setResumeFileName(user.resumeFileName)
     }
 
@@ -133,7 +135,7 @@ export default function Practice() {
     return () => {
       mounted = false
     }
-  }, [searchParams])
+  }, [searchParams, user])
 
   function applyTrack(track) {
     setRole(track.role)
@@ -219,6 +221,9 @@ export default function Practice() {
       if (cancelRef.current) return
 
       const session = data.interview || data
+      if (data.guestToken) {
+        sessionStorage.setItem(`guest_token_${session._id}`, data.guestToken)
+      }
       toast.success('Interview session ready!')
       navigate(`/interview/${session._id}`)
     } catch (err) {
@@ -260,6 +265,7 @@ export default function Practice() {
         handleRemoveResume={handleRemoveResume}
         createSession={createSession}
         busy={busy}
+        isGuest={!user}
         onCancel={() => {
           cancelRef.current = true
           setBusy(false)

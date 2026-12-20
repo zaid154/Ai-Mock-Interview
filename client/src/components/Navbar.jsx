@@ -5,7 +5,7 @@ import NavDrawer from './NavDrawer'
 import { Menu, ChevronDown, User, LogOut, ShieldCheck } from 'lucide-react'
 
 export default function Navbar() {
-  const { user, logout } = useAuth()
+  const { user, logout, allowGuestInterviews } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [userMenuOpen, setUserMenuOpen] = useState(false)
@@ -57,9 +57,11 @@ export default function Navbar() {
               <a href="/#tracks" className="text-xs font-medium text-slate-600 hover:text-slate-900 transition">
                 Role Tracks
               </a>
-              <Link to="/practice" className="text-xs font-medium text-slate-600 hover:text-slate-900 transition">
-                Practice Studio
-              </Link>
+              {allowGuestInterviews && (
+                <Link to="/practice" className="text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+                  Practice Studio
+                </Link>
+              )}
             </nav>
           ) : (
             <nav className="hidden md:flex items-center gap-6" aria-label="Main Navigation">
@@ -204,6 +206,7 @@ export default function Navbar() {
         onClose={() => setDrawerOpen(false)}
         user={user}
         logout={logout}
+        allowGuestInterviews={allowGuestInterviews}
       />
     </header>
   )

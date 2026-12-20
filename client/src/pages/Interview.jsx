@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { apiError } from '../lib/api'
 import { normalizePrompt } from '../lib/text'
+import { useAuth } from '../context/AuthContext'
 import InterviewHUD from '../components/interview/InterviewHUD'
 import QuestionWorkbench from '../components/interview/QuestionWorkbench'
 
@@ -12,6 +13,7 @@ const MAX_NOTE_CHARS = 1000
 export default function Interview() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
 
   const [interview, setInterview] = useState(null)
   const [answers, setAnswers] = useState([])
@@ -77,21 +79,23 @@ export default function Interview() {
       })
       .catch((err) => {
         toast.error(apiError(err, 'Could not load the interview'))
-        navigate('/dashboard')
+        navigate(user ? '/dashboard' : '/practice')
       })
       .finally(() => setLoading(false))
 
-    api
-      .get('/bookmarks')
-      .then((res) => {
-        const map = {}
-        ;(res.data.bookmarks || []).forEach((b) => {
-          map[normalizePrompt(b.prompt)] = true
+    if (user) {
+      api
+        .get('/bookmarks')
+        .then((res) => {
+          const map = {}
+          ;(res.data.bookmarks || []).forEach((b) => {
+            map[normalizePrompt(b.prompt)] = true
+          })
+          setBookmarkedMap(map)
         })
-        setBookmarkedMap(map)
-      })
-      .catch(() => {})
-  }, [id, navigate])
+        .catch(() => {})
+    }
+  }, [id, navigate, user])
 
   const total = interview?.questions?.length ?? 0
   const answeredCount = useMemo(() => answers.filter((a) => a.trim()).length, [answers])
@@ -128,6 +132,9 @@ export default function Interview() {
   }
 
   async function handleBookmark(prompt) {
+    if (!user) {
+      return toast('Sign in to bookmark questions.', { id: 'guest-bookmark' })
+    }
     const key = normalizePrompt(prompt)
     const currentStatus = Boolean(bookmarkedMap[key])
     setBookmarkedMap((prev) => ({ ...prev, [key]: !currentStatus }))

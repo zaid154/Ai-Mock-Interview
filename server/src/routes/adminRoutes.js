@@ -30,7 +30,8 @@ const questionSchema = z.object({
 })
 
 const settingsSchema = z.object({
-  verificationRequired: z.boolean(),
+  verificationRequired: z.boolean().optional(),
+  allowGuestInterviews: z.boolean().optional(),
 })
 
 const apiKeySchema = z.object({

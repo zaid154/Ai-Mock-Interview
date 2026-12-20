@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { apiError } from '../lib/api'
 import { normalizePrompt } from '../lib/text'
+import { useAuth } from '../context/AuthContext'
 import ScoreChart from '../components/ScoreChart'
 import QuestionEvaluationList from '../components/QuestionEvaluationList'
 import { RotateCcw, LayoutDashboard, Save, FileText, Download } from 'lucide-react'
@@ -15,6 +16,7 @@ function verdict(score) {
 
 export default function Results() {
   const { id } = useParams()
+  const { user } = useAuth()
   const [interview, setInterview] = useState(null)
   const [loading, setLoading] = useState(true)
   const [sessionNotes, setSessionNotes] = useState('')
@@ -26,7 +28,7 @@ export default function Results() {
       try {
         const [intRes, bmRes] = await Promise.all([
           api.get(`/interviews/${id}`),
-          api.get('/bookmarks').catch(() => null),
+          user ? api.get('/bookmarks').catch(() => null) : Promise.resolve(null),
         ])
         setInterview(intRes.data.interview)
         setSessionNotes(intRes.data.interview.notes || '')
@@ -58,6 +60,9 @@ export default function Results() {
   }
 
   async function handleBookmarkQuestion(q) {
+    if (!user) {
+      return toast('Sign in to bookmark questions.', { id: 'guest-bookmark' })
+    }
     const key = normalizePrompt(q.prompt)
     if (!key) return toast.error('Could not bookmark this question')
     const wasBookmarked = Boolean(bookmarkedMap[key])
@@ -174,10 +179,10 @@ export default function Results() {
             <RotateCcw size={14} /> Retake
           </Link>
           <Link
-            to="/dashboard"
+            to={user ? '/dashboard' : '/register'}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition cursor-pointer"
           >
-            <LayoutDashboard size={14} /> Dashboard
+            <LayoutDashboard size={14} /> {user ? 'Dashboard' : 'Save History'}
           </Link>
         </div>
       </div>      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
