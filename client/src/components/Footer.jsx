@@ -22,7 +22,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-xs text-slate-500 leading-relaxed">
-              High-yield technical interview simulator for software engineers. Practice system design, architecture, and behavioral questions with structured rubric scoring.
+              Technical interview practice platform for software engineers. Practice system design, architecture, and behavioral questions with structured feedback.
             </p>
 
             <div className="flex items-center gap-2 mt-1">

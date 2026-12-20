@@ -5,21 +5,22 @@ The frontend client for MockMate AI is a Single Page Application built with Reac
 ## Architecture
 
 - **React 18 & Vite:** Fast development HMR and optimized production builds.
-- **React Router v6:** Route protection via `<ProtectedRoute>`.
-- **CSS Design System:** Clean White & Royal Blue aesthetic in `src/index.css` using CSS custom properties.
+- **React Router v6:** Route protection via `<ProtectedRoute>` and `<AdminRoute>`.
+- **Tailwind CSS:** Clean White & Royal Blue UI with minimal base styles in `src/index.css`.
 - **Recharts:** Score breakdowns and skill assessment visualizations.
 - **Web Speech API:** Real-time verbal response dictation.
 
 ## Core Pages
 
-1. `Landing.jsx` — Platform introduction and engineering tracks.
-2. `Login.jsx` & `Register.jsx` — User authentication.
-3. `Dashboard.jsx` — Candidate overview and recent sessions.
-4. `Practice.jsx` — Practice studio track selection and configuration.
-5. `Interview.jsx` — Active interview screen with questions, timer, and voice input.
-6. `Results.jsx` — AI feedback scorecard and 4-pillar rubric breakdown.
+1. `Landing.jsx` — Platform overview, live UI preview, and role tracks.
+2. `Login.jsx`, `Register.jsx`, `OtpVerify.jsx`, `ForgotPassword.jsx` — Authentication and OTP flows.
+3. `Dashboard.jsx` — Candidate overview, real 4-pillar rubric averages, and session history.
+4. `Practice.jsx` — Practice studio configuration and PDF resume upload.
+5. `Interview.jsx` — Active interview workbench with character caps, STAR builder, timer, and voice input.
+6. `Results.jsx` — Score summary (`%` + earned/max points), model solutions, bookmarking, and Markdown export.
 7. `Bookmarks.jsx` — Saved questions for quick interview revision.
-8. `Profile.jsx` — Candidate profile details and practice stats.
+8. `Profile.jsx` — Candidate profile details, stats, and password management.
+9. `Admin.jsx` — Role-guarded console with Overview, Users (action menu, details modal, block/revoke), Question Bank, and Settings.
 
 ## Running Locally
 
@@ -28,4 +29,4 @@ cd client
 npm run dev
 ```
 
-Runs at `http://localhost:5173`.
+Runs at `http://localhost:5174`.

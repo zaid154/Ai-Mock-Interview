@@ -22,7 +22,10 @@ export default function Login() {
       toast.success('Signed in successfully!')
       navigate('/dashboard')
     } catch (err) {
-      if (err.response?.status === 403 && err.response?.data?.requiresVerification) {
+      if (
+        err.response?.status === 403 &&
+        (err.response?.data?.needsVerification || err.response?.data?.requiresVerification)
+      ) {
         toast.error('Email verification required. Code sent to inbox.')
         navigate('/verify', {
           state: {
@@ -38,9 +41,12 @@ export default function Login() {
     }
   }
 
-  function fillDemoAdmin() {
-    setEmail('zaidm1323@gmail.com')
-    setPassword('123456')
+  const demoEmail = import.meta.env.VITE_DEMO_EMAIL || ''
+  const demoPassword = import.meta.env.VITE_DEMO_PASSWORD || ''
+
+  function fillDemoAccount() {
+    setEmail(demoEmail)
+    setPassword(demoPassword)
     toast.success('Demo credentials loaded!')
   }
 
@@ -72,16 +78,18 @@ export default function Login() {
                 AI-driven coding simulations, rubric evaluation, and resume-tailored rounds.
               </p>
             </div>
-            <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
-              <span className="text-[10px] text-slate-400">Recruiter quick test:</span>
-              <button
-                type="button"
-                onClick={fillDemoAdmin}
-                className="text-[11px] font-semibold text-blue-400 hover:text-blue-300 underline underline-offset-2 transition cursor-pointer"
-              >
-                Fill Demo Credentials
-              </button>
-            </div>
+            {demoEmail && demoPassword && (
+              <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
+                <span className="text-[10px] text-slate-300">Demo account:</span>
+                <button
+                  type="button"
+                  onClick={fillDemoAccount}
+                  className="text-[11px] font-semibold text-blue-200 hover:text-white underline underline-offset-2 transition cursor-pointer"
+                >
+                  Fill Demo Credentials
+                </button>
+              </div>
+            )}
           </div>
         </div>
 

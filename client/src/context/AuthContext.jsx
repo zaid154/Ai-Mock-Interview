@@ -19,30 +19,53 @@ export function AuthProvider({ children }) {
   }
 
   useEffect(() => {
-    Promise.all([api.get('/auth/me').catch(() => null), refreshVerificationSetting().catch(() => false)])
+    Promise.all([
+      api.get('/auth/me').catch((err) => err?.response || null),
+      refreshVerificationSetting().catch(() => false),
+    ])
       .then(([res]) => {
         if (res?.data?.user) {
           setUser(res.data.user)
         }
       })
-      .catch((err) => {
-        if (err.response?.data?.needsVerification) {
-          setUser({ email: err.response.data.email, isEmailVerified: false, isVerified: false })
-        }
-      })
       .finally(() => setLoading(false))
   }, [])
 
-  async function login(email, password) {
-    const { data } = await api.post('/auth/login', { email, password })
-    if (data.token) {
+  function establishSession(data) {
+    if (data?.token) {
       localStorage.setItem('mockmate_token', data.token)
     }
-    setUser(data.user)
+    if (data?.user) {
+      setUser(data.user)
+    }
+  }
+
+  async function refreshUser() {
+    try {
+      const { data } = await api.get('/auth/me')
+      if (data?.user) {
+        setUser(data.user)
+      }
+      return data?.user || null
+    } catch {
+      return null
+    }
+  }
+
+  async function login(email, password) {
+    const { data } = await api.post('/auth/login', { email, password })
+    establishSession(data)
+    return data
   }
 
   async function register(name, email, password) {
     const { data } = await api.post('/auth/register', { name, email, password })
+    return data
+  }
+
+  async function completeRegistration(registrationToken) {
+    const { data } = await api.post('/auth/complete-registration', { registrationToken })
+    establishSession(data)
     return data
   }
 
@@ -63,6 +86,9 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        establishSession,
+        completeRegistration,
+        refreshUser,
         requireEmailVerification,
         refreshVerificationSetting,
       }}

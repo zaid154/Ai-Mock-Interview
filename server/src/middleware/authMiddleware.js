@@ -17,9 +17,16 @@ async function requireAuth(req, res, next) {
   }
 
   try {
-    const user = await User.findById(payload.sub).select('tokenVersion email isVerified isEmailVerified role')
+    const user = await User.findById(payload.sub).select('tokenVersion email isVerified isEmailVerified role isBlocked blockedReason')
     if (!user || (user.tokenVersion || 0) !== (payload.tv || 0)) {
       return res.status(401).json({ error: 'Session expired, please sign in again' })
+    }
+    if (user.isBlocked === true) {
+      return res.status(403).json({
+        error: user.blockedReason
+          ? `Your account has been suspended: ${user.blockedReason}`
+          : 'Your account has been suspended. Please contact support.',
+      })
     }
     const verificationRequired = (await getSetting('verificationRequired', false)) === true
     const emailVerified = user.isVerified === true || user.isEmailVerified === true

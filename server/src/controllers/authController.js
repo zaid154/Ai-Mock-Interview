@@ -40,6 +40,14 @@ async function login(req, res) {
     return res.status(401).json({ error: 'Invalid email or password' })
   }
 
+  if (user.isBlocked === true) {
+    return res.status(403).json({
+      error: user.blockedReason
+        ? `Your account has been suspended: ${user.blockedReason}`
+        : 'Your account has been suspended. Please contact support.',
+    })
+  }
+
   if (user.registrationCompleted === false) {
     return res.status(403).json({
       error: 'Please finish creating your account.',
@@ -65,19 +73,9 @@ async function login(req, res) {
 }
 
 async function verificationSettings(_req, res) {
-  const [v, h, certSignatoryName, certSignatoryTitle, certSignatureImage] = await Promise.all([
-    getSetting('verificationRequired', false),
-    getSetting('hide_theme_toggle', false),
-    getSetting('cert_signatory_name', 'Mohd Zaid'),
-    getSetting('cert_signatory_title', 'Global Director of Candidate Assessments, MockMate AI'),
-    getSetting('cert_signature_image', ''),
-  ])
+  const verificationRequired = await getSetting('verificationRequired', false)
   res.json({
-    requireEmailVerification: v === true || v === 'true',
-    hideThemeToggle: h === true || h === 'true',
-    certSignatoryName,
-    certSignatoryTitle,
-    certSignatureImage,
+    requireEmailVerification: verificationRequired === true || verificationRequired === 'true',
   })
 }
 
@@ -99,9 +97,13 @@ async function verifyOtp(req, res) {
   if (!isOtpValid(user, otp)) {
     user.otpAttempts = attempts + 1
     const locked = user.otpAttempts >= OTP_MAX_ATTEMPTS
-    if (locked) clearOtp(user)
+    if (locked) {
+      clearOtp(user)
+      await user.save()
+      return res.status(429).json({ error: 'Too many attempts. Please request a new OTP.' })
+    }
     await user.save()
-    return res.status(locked ? 429 : 400).json({ error: locked ? 'Too many attempts. Please request a new OTP.' : 'Invalid OTP.' })
+    return res.status(400).json({ error: 'Invalid OTP.' })
   }
 
   Object.assign(user, { isVerified: true, isEmailVerified: true, verifiedAt: new Date(), registrationCompleted: true })
@@ -141,7 +143,8 @@ async function resendOtp(req, res) {
     ok: true,
     cooldownSeconds: OTP_RESEND_COOLDOWN_SECONDS,
     emailDelivered,
-    devCode: emailDelivered ? undefined : code,
+    // Never expose OTP codes in production HTTP responses.
+    devCode: !isProd() && !emailDelivered ? code : undefined,
   })
 }
 
@@ -153,7 +156,8 @@ async function forgotPassword(req, res) {
   return res.json({
     ok: true,
     emailDelivered,
-    devCode: emailDelivered ? undefined : code,
+    // Never expose OTP codes in production HTTP responses.
+    devCode: !isProd() && !emailDelivered ? code : undefined,
   })
 }
 

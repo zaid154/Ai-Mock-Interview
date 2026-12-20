@@ -10,8 +10,7 @@ import {
   FileText,
   Mic,
   Layers,
-  Sparkles,
-  ShieldCheck,
+  Lightbulb,
   Clock,
   Award,
 } from 'lucide-react'
@@ -98,10 +97,9 @@ export default function Landing() {
         />
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 relative z-10 text-center">
-          {/* Eyebrow Pill */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-mono font-medium shadow-sm mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>AI-Powered Technical Interview Practice Studio</span>
+          {/* Eyebrow */}
+          <div className="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-medium mb-5">
+            <span>Technical Interview Practice</span>
           </div>
 
           {/* Genuine Headline */}
@@ -152,183 +150,200 @@ export default function Landing() {
           </div>
 
           {/* =========================================================================
-              LIVE HERO PRODUCT PREVIEW
+              PRODUCT PREVIEW (Mirrors actual InterviewHUD & Evaluation views)
              ========================================================================= */}
-          <div className="w-full max-w-4xl mx-auto rounded-2xl border border-slate-200/90 bg-white shadow-[0_20px_50px_rgba(37,99,235,0.08)] overflow-hidden text-left transition-all">
-            {/* Window Chrome Header Bar */}
-            <div className="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between border-b border-slate-800 text-xs">
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-                </div>
-                <span className="text-[11px] font-mono text-slate-400 pl-2 hidden sm:inline">
-                  mockmate://session/practice-studio
+          <div className="w-full max-w-4xl mx-auto rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden text-left">
+            {/* Session Header — matches real InterviewHUD styling */}
+            <div className="bg-slate-50/80 border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight">
+                  Backend Developer
+                </span>
+                <span className="text-[11px] font-medium text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-md">
+                  Distributed Systems
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">
+                  Medium
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
+                  <Clock size={11} className="text-slate-500" />
+                  14:22
                 </span>
               </div>
 
-              {/* HUD Status Badges */}
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono text-[10px]">
-                  <Clock size={11} /> 14:22 remaining
-                </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px]">
-                  <ShieldCheck size={11} /> Practice Mode
-                </span>
-              </div>
-            </div>
-
-            {/* Interactive Mode Toggle Bar */}
-            <div className="bg-slate-50 border-b border-slate-200 px-4 py-2 flex items-center justify-between">
-              <div className="flex items-center gap-1 bg-white border border-slate-200 p-0.5 rounded-lg text-xs shadow-2xs">
+              {/* View Switcher */}
+              <div
+                className="inline-flex items-center gap-1 bg-slate-200/60 p-0.5 rounded-lg text-xs self-start sm:self-auto"
+                role="tablist"
+                aria-label="Preview view"
+              >
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={heroMockMode === 'workbench'}
                   onClick={() => setHeroMockMode('workbench')}
-                  className={`px-3 py-1 rounded-md font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1 rounded-md font-medium transition cursor-pointer inline-flex items-center gap-1.5 ${
                     heroMockMode === 'workbench'
-                      ? 'bg-blue-600 text-white shadow-xs'
+                      ? 'bg-white text-slate-900 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <Mic size={12} />
-                  <span>Candidate Workbench</span>
+                  <FileText size={12} />
+                  <span>Question &amp; Answer</span>
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={heroMockMode === 'scorecard'}
                   onClick={() => setHeroMockMode('scorecard')}
-                  className={`px-3 py-1 rounded-md font-semibold transition cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1 rounded-md font-medium transition cursor-pointer inline-flex items-center gap-1.5 ${
                     heroMockMode === 'scorecard'
-                      ? 'bg-blue-600 text-white shadow-xs'
+                      ? 'bg-white text-slate-900 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <Award size={12} />
-                  <span>AI Evaluation Scorecard</span>
+                  <span>Rubric Feedback</span>
                 </button>
-              </div>
-
-              <div className="text-[11px] font-mono text-slate-500 hidden sm:block">
-                Role: <strong className="text-slate-700 font-semibold">Backend Developer</strong>
               </div>
             </div>
 
-            {/* View A: Candidate Workbench */}
+            {/* View A: Question & Answer (mirrors QuestionWorkbench) */}
             {heroMockMode === 'workbench' ? (
               <div className="p-4 sm:p-6 space-y-4">
-                {/* Question Prompt */}
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-500">
-                    <span className="font-semibold text-blue-600 uppercase tracking-wider">
-                      Question 2 of 5 &bull; Distributed Systems &amp; APIs
-                    </span>
-                    <span className="text-slate-400">Technical Scenario</span>
-                  </div>
-                  <p className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">
-                    &ldquo;How do you design an idempotent payment webhook processor that prevents duplicate ledger debits when network retries deliver the same event concurrently?&rdquo;
-                  </p>
-                </div>
-
-                {/* Candidate Dictation & Waveform Bar */}
-                <div className="p-3 rounded-lg bg-blue-50/60 border border-blue-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                {/* Question Index & Progress Pills */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
-                    <span className="font-mono text-[11px] font-bold text-rose-700 uppercase">Live Voice Stream:</span>
-                    <span className="text-slate-700 italic text-[11px] line-clamp-1">
-                      &ldquo;We acquire a Redis distributed lock with an idempotency key hash and TTL...&rdquo;
+                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
+                      Question 2 of 5
                     </span>
+                    <span className="text-xs text-slate-500">Technical Scenario</span>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <div className="w-1 bg-blue-600 rounded-full animate-bounce h-3" />
-                    <div className="w-1 bg-blue-500 rounded-full animate-bounce h-4 [animation-delay:0.1s]" />
-                    <div className="w-1 bg-blue-600 rounded-full animate-bounce h-2 [animation-delay:0.2s]" />
-                    <div className="w-1 bg-blue-500 rounded-full animate-bounce h-3.5 [animation-delay:0.15s]" />
+
+                  <div className="flex items-center gap-1" aria-hidden="true">
+                    {[1, 2, 3, 4, 5].map((num) => (
+                      <span
+                        key={num}
+                        className={`w-6 h-6 rounded-md text-[11px] font-bold flex items-center justify-center ${
+                          num === 2
+                            ? 'bg-blue-600 text-white'
+                            : num === 1
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
+                            : 'bg-white text-slate-500 border border-slate-200'
+                        }`}
+                      >
+                        {num}
+                      </span>
+                    ))}
                   </div>
                 </div>
 
-                {/* STAR Response Breakdown Card */}
-                <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-2.5">
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-100">
-                    <span className="font-semibold text-slate-700 flex items-center gap-1.5">
+                {/* Question Prompt */}
+                <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed m-0">
+                  &ldquo;How do you design an idempotent payment webhook processor that prevents duplicate ledger debits when network retries deliver the same event concurrently?&rdquo;
+                </p>
+
+                {/* Response Area */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                       <Layers size={13} className="text-blue-600" />
-                      STAR Framework Structured Response
+                      Sample Answer &bull; STAR Action Step
                     </span>
-                    <span className="text-[11px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                      184 Words &bull; High Depth
+                    <span className="text-[11px] text-slate-500">
+                      Structured format
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed font-sans m-0">
-                    <strong className="text-slate-900 font-semibold">[Action]:</strong> Wrap the payment execution in a Redis distributed lock keyed by <code className="text-blue-700 font-mono text-[11px]">idempotencyKey</code> with a 5000ms TTL. If the key exists, return HTTP 200 with the cached receipt. Otherwise, execute the debit inside a database transaction with <code className="text-blue-700 font-mono text-[11px]">SELECT FOR UPDATE</code> to ensure pessimistic row locking.
-                  </p>
+                  <div className="p-3.5 sm:p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                    <strong className="text-slate-900 font-semibold">Action:</strong> Wrap the payment execution in a Redis distributed lock keyed by{' '}
+                    <code className="text-slate-800 bg-white border border-slate-200 px-1 py-0.5 rounded font-mono text-[11px]">
+                      idempotencyKey
+                    </code>{' '}
+                    with a 5000ms TTL. If the key exists, return HTTP 200 with the cached receipt. Otherwise, execute the debit inside a database transaction with{' '}
+                    <code className="text-slate-800 bg-white border border-slate-200 px-1 py-0.5 rounded font-mono text-[11px]">
+                      SELECT FOR UPDATE
+                    </code>{' '}
+                    to ensure pessimistic row locking.
+                  </div>
+                </div>
+
+                {/* Input Support Note */}
+                <div className="flex items-center justify-between gap-3 pt-1 text-xs text-slate-500 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-600 font-medium">
+                    <Mic size={13} className="text-slate-500" />
+                    Voice dictation or text editor
+                  </span>
+                  <span className="text-[11px] text-slate-400">
+                    Example preview &mdash; live sessions evaluate your own answers
+                  </span>
                 </div>
               </div>
             ) : (
-              /* View B: AI Evaluation Scorecard */
+              /* View B: Rubric Feedback (mirrors Results & QuestionEvaluationList) */
               <div className="p-4 sm:p-6 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-slate-900 text-white">
-                  <div>
-                    <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-0.5">
-                      Overall Evaluation Score
-                    </div>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-black font-mono text-emerald-400">9.2</span>
-                      <span className="text-xs text-slate-400">/ 10</span>
-                      <span className="ml-2 text-[11px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-950/80 border border-emerald-700/60 px-2 py-0.5 rounded">
-                        Proficient
-                      </span>
-                    </div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
+                      Question 2
+                    </span>
+                    <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      8.5 / 10 pts
+                    </span>
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-300">
+                      Strong Hire
+                    </span>
                   </div>
-                  <div className="text-right text-xs text-slate-400 font-mono">
-                    Evaluated via AI Assessment Rubric
-                  </div>
+                  <span className="text-xs text-slate-500">
+                    Sample rubric evaluation
+                  </span>
                 </div>
 
-                {/* Multidimensional Bars */}
+                {/* Dimension Scores */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-1.5">
-                    <div className="flex justify-between font-mono text-[11px]">
+                  <div className="p-3.5 rounded-lg border border-slate-200 bg-slate-50 space-y-2">
+                    <div className="flex justify-between items-center">
                       <span className="text-slate-700 font-medium">Technical Depth &amp; Locking</span>
-                      <span className="font-bold text-emerald-600">9.5 / 10</span>
+                      <span className="font-mono font-semibold text-slate-900">9 / 10</span>
                     </div>
                     <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-blue-600 rounded-full w-[95%]" />
+                      <div className="h-full bg-blue-600 rounded-full w-[90%]" />
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-1.5">
-                    <div className="flex justify-between font-mono text-[11px]">
+                  <div className="p-3.5 rounded-lg border border-slate-200 bg-slate-50 space-y-2">
+                    <div className="flex justify-between items-center">
                       <span className="text-slate-700 font-medium">Edge Cases &amp; Retries</span>
-                      <span className="font-bold text-emerald-600">9.0 / 10</span>
+                      <span className="font-mono font-semibold text-slate-900">8 / 10</span>
                     </div>
                     <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-indigo-600 rounded-full w-[90%]" />
+                      <div className="h-full bg-blue-600 rounded-full w-[80%]" />
                     </div>
                   </div>
                 </div>
 
-                {/* AI Assessment Feedback */}
-                <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-900 space-y-1">
-                  <div className="font-semibold text-amber-800 flex items-center gap-1.5 text-[11px]">
-                    <Sparkles size={12} className="text-amber-600" />
-                    AI Assessment Feedback &amp; Trade-off Analysis:
+                {/* Engineering Rubric Feedback — matches QuestionEvaluationList */}
+                <div className="p-4 rounded-lg bg-blue-50/70 border border-blue-200/80 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-blue-700 font-bold text-xs uppercase tracking-wider">
+                    <Lightbulb size={14} />
+                    <span>Engineering Rubric &amp; Trade-off Analysis</span>
                   </div>
-                  <p className="text-[11px] text-amber-950 leading-relaxed m-0">
-                    &ldquo;Strong identification of race conditions in concurrent webhook retries. Demonstrated clear understanding of Redis distributed locking vs database row-level locks. Recommended expanding on exponential backoff jitter in retry queues during follow-ups.&rdquo;
+                  <p className="text-xs text-slate-700 leading-relaxed m-0">
+                    &ldquo;Solid identification of race conditions in concurrent webhook retries and clear use of distributed locks alongside row-level locking. To strengthen this answer, discuss backing the idempotency key with a unique database constraint in case Redis is unavailable, and mention exponential backoff with jitter for retries.&rdquo;
                   </p>
                 </div>
               </div>
             )}
 
-            {/* Preview Footer CTA Bar */}
-            <div className="bg-slate-50 px-4 py-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+            {/* Preview Footer Bar */}
+            <div className="bg-slate-50 px-4 sm:px-6 py-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
               <span className="text-slate-500">
-                Ready to practice your own voice delivery and architecture answers?
+                Ready to practice with your own resume or target role?
               </span>
               <Link
                 to={user ? '/practice' : '/register'}
-                className="font-semibold text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-1"
+                className="font-semibold text-blue-600 hover:text-blue-700 hover:underline inline-flex items-center gap-1 shrink-0"
               >
-                <span>Launch Practice Studio</span>
+                <span>Open Practice Studio</span>
                 <ArrowRight size={13} />
               </Link>
             </div>
@@ -470,10 +485,10 @@ export default function Landing() {
         />
 
         <div className="max-w-2xl mx-auto px-4 sm:px-6 relative z-10">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-3">
             Ready to sharpen your interview skills?
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto mb-7 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto mb-7 leading-relaxed">
             Choose your target discipline or attach your resume to generate relevant questions and receive structured feedback.
           </p>
           <Link

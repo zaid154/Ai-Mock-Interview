@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { X, LogOut, LayoutDashboard, Code2, Bookmark, User, Home, Layers } from 'lucide-react'
+import { X, LogOut, LayoutDashboard, Code2, Bookmark, User, Home, ShieldCheck } from 'lucide-react'
 
 export default function NavDrawer({ isOpen, onClose, user, logout }) {
   if (!isOpen) return null
@@ -68,6 +68,15 @@ export default function NavDrawer({ isOpen, onClose, user, logout }) {
                   >
                     <Bookmark size={16} className="text-slate-400" /> Bookmarks
                   </Link>
+                  {user.role === 'admin' && (
+                    <Link
+                      to="/admin"
+                      onClick={onClose}
+                      className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-blue-700 hover:bg-blue-50 transition"
+                    >
+                      <ShieldCheck size={16} className="text-blue-600" /> Admin Panel
+                    </Link>
+                  )}
                   <Link
                     to="/profile"
                     onClick={onClose}

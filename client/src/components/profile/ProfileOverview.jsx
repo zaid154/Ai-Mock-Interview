@@ -16,15 +16,13 @@ function StatTile({ icon: Icon, label, value, colorClass }) {
   )
 }
 
-export default function ProfileOverview({ stats, bio, setActiveTab, onEditBio }) {
-  const handleEdit = onEditBio || (() => setActiveTab && setActiveTab('edit'))
-
+export default function ProfileOverview({ stats, bio, onEditBio }) {
   return (
     <div className="flex flex-col gap-6">
       {/* 4 Stat Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatTile icon={BarChart3} label="Interviews" value={stats.totalInterviews} />
-        <StatTile icon={CheckCircle2} label="Completed" value={stats.totalCompleted || stats.totalInterviews} />
+        <StatTile icon={BarChart3} label="Total Sessions" value={stats.totalSessions} />
+        <StatTile icon={CheckCircle2} label="Completed" value={stats.totalCompleted} />
         <StatTile icon={Target} label="Average Score" value={`${stats.avgScore}%`} colorClass="text-emerald-600" />
         <StatTile icon={TrendingUp} label="Highest Score" value={`${stats.highestScore}%`} colorClass="text-blue-600" />
       </div>
@@ -37,7 +35,7 @@ export default function ProfileOverview({ stats, bio, setActiveTab, onEditBio })
           </h2>
           <button
             type="button"
-            onClick={handleEdit}
+            onClick={onEditBio}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
           >
             <Edit3 size={13} /> Edit
@@ -50,7 +48,7 @@ export default function ProfileOverview({ stats, bio, setActiveTab, onEditBio })
           </p>
         ) : (
           <p className="text-xs text-slate-400 italic m-0">
-            No bio provided yet. Add your target roles and tech stack so the AI interviewer can personalize questions.
+            No bio added yet. Share your target roles and tech stack on your profile.
           </p>
         )}
       </div>

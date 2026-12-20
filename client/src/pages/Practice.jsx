@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { apiError } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
@@ -102,10 +102,13 @@ export default function Practice() {
   useEffect(() => {
     const track = searchParams.get('track')
     if (track) {
+      const normalizedTrack = track.toLowerCase()
+      const firstWord = normalizedTrack.split(' ')[0]
       const match = CURATED_TRACKS.find(
         (t) =>
-          t.title.toLowerCase().includes(track.toLowerCase()) ||
-          t.role.toLowerCase().includes(track.toLowerCase())
+          t.title.toLowerCase().includes(normalizedTrack) ||
+          t.role.toLowerCase().includes(normalizedTrack) ||
+          t.role.toLowerCase().startsWith(firstWord)
       )
       if (match) applyTrack(match)
     }

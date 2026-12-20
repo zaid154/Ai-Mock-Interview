@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Briefcase, Code2, Upload, FileCheck, X, ArrowRight, ChevronDown, ChevronUp, Sparkles, Loader2 } from 'lucide-react'
+import { Briefcase, Upload, FileCheck, X, ArrowRight, ChevronDown, ChevronUp, Loader2 } from 'lucide-react'
 
 const POPULAR_ROLES = [
   { short: 'Frontend', full: 'Frontend Engineer' },
@@ -89,29 +89,22 @@ export default function PracticeStudio({
 
   return (
     <div className="relative bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-      {/* Sleek High-End Generation Overlay (Zero Layout Shift) */}
+      {/* Loading Overlay */}
       {busy && (
-        <div className="absolute inset-0 z-30 bg-white/92 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-150">
-          <div className="relative mb-3">
-            <div className="w-11 h-11 rounded-full border-2 border-blue-100 border-t-blue-600 animate-spin" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Sparkles size={16} className="text-blue-600 animate-pulse" />
-            </div>
-          </div>
-          <h3 className="text-sm font-semibold text-slate-900">
-            Synthesizing Technical Interview
+        <div className="absolute inset-0 z-30 bg-white/95 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center">
+          <Loader2 size={28} className="text-blue-600 animate-spin mb-3" />
+          <h3 className="text-sm font-semibold text-slate-900 m-0">
+            Preparing your interview
           </h3>
-          <p className="text-xs text-slate-500 mt-1 max-w-sm">
-            Calibrating {currentCount} questions for <span className="font-medium text-slate-700">{role || 'Fullstack Developer'}</span>
+          <p className="text-xs text-slate-500 mt-1 max-w-sm m-0">
+            Creating {currentCount} questions for{' '}
+            <span className="font-medium text-slate-700">{role || 'Fullstack Developer'}</span>
           </p>
-          <div className="w-48 h-1 bg-slate-100 rounded-full overflow-hidden mt-3.5">
-            <div className="h-full w-24 bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-600 rounded-full animate-shimmer-line" />
-          </div>
           {onCancel && (
             <button
               type="button"
               onClick={onCancel}
-              className="text-[11px] text-slate-400 hover:text-slate-600 font-medium mt-3.5 cursor-pointer transition"
+              className="text-xs text-slate-500 hover:text-slate-800 font-medium mt-4 px-3 py-1 rounded-md border border-slate-200 hover:bg-slate-50 cursor-pointer transition"
             >
               Cancel
             </button>
@@ -215,7 +208,7 @@ export default function PracticeStudio({
 
           {/* ================= RIGHT COLUMN: Topic, Pills, Questions & Timer ================= */}
           <div className="space-y-4">
-            {/* Topic & Focus Area - Custom FoodNinja Style Popover */}
+            {/* Topic & Focus Area Dropdown */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-semibold text-slate-700">
@@ -226,7 +219,7 @@ export default function PracticeStudio({
                 </span>
               </div>
 
-              {/* Trigger Input Box (FoodNinja Style) with relative positioning directly on it */}
+              {/* Dropdown Trigger */}
               <div className="relative" ref={dropdownRef}>
                 <button
                   type="button"
@@ -245,7 +238,7 @@ export default function PracticeStudio({
                   )}
                 </button>
 
-                {/* FoodNinja Style Floating Dropdown Menu (Directly Below Input with ZERO Gap) */}
+                {/* Dropdown Menu */}
                 {dropdownOpen && (
                   <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-white rounded-xl border border-slate-200 shadow-xl overflow-hidden max-h-56 overflow-y-auto [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:bg-slate-50">
                     {TOPIC_OPTIONS.map((t) => {
@@ -352,10 +345,10 @@ export default function PracticeStudio({
               <div className="col-span-8">
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-semibold text-slate-700">
-                    Timer / Question
+                    Session Timer
                   </label>
                   <span className="text-[10px] text-slate-400 font-mono hidden sm:inline">
-                    {timerMinutes === '0' ? 'Untimed' : `${timerMinutes} min/q`}
+                    {timerMinutes === '0' ? 'Untimed' : `${timerMinutes} min total`}
                   </span>
                 </div>
                 <div className="flex gap-1" role="radiogroup">

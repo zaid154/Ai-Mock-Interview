@@ -5,13 +5,13 @@ The backend server for MockMate AI is an Express application built with Node.js 
 ## Architecture
 
 - **`config/`**: Database connection (`db.js`) and environment loader (`env.js`).
-- **`models/`**: Mongoose schemas (`User`, `Interview`, `Question`, `Bookmark`, `Resume`).
-- **`routes/`**: Express routes (`auth`, `interviews`, `bookmarks`).
+- **`models/`**: Mongoose schemas (`User`, `Interview`, `Question`, `Bookmark`, `Resume`, `Setting`).
+- **`routes/`**: Express routes (`auth`, `interviews`, `bookmarks`, `admin`).
 - **`controllers/`**: Business logic controllers.
 - **`services/`**: Google Gemini AI integration and email delivery service.
-- **`middleware/`**: JWT authentication and error handling.
-- **`utils/`**: Token, OTP, and string utilities.
-- **`seed.js`**: Single-file database seeder for fallback questions and default admin.
+- **`middleware/`**: JWT authentication, role/suspension guards, Zod validation, and error handling.
+- **`utils/`**: AI security (`aiSecurity.js`), token, OTP, settings, and text utilities.
+- **`seed.js`**: Database seeder for fallback questions (and optional env-configured admin).
 
 ## Running Locally
 

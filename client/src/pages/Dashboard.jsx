@@ -12,6 +12,7 @@ export default function Dashboard() {
   const { confirm } = useConfirm()
 
   const [sessions, setSessions] = useState([])
+  const [rubricAverages, setRubricAverages] = useState(null)
   const [fetchingSessions, setFetchingSessions] = useState(true)
   const [searchFilter, setSearchFilter] = useState('')
 
@@ -23,6 +24,7 @@ export default function Dashboard() {
     try {
       const { data } = await api.get('/interviews')
       setSessions(data.interviews || data.sessions || [])
+      setRubricAverages(data.rubricAverages || null)
     } catch (err) {
       toast.error(apiError(err, 'Could not load past sessions'))
     } finally {
@@ -64,6 +66,7 @@ export default function Dashboard() {
         sessions={sessions}
         completedSessions={completedSessions}
         avgScore={avgScore}
+        rubricAverages={rubricAverages}
         searchFilter={searchFilter}
         setSearchFilter={setSearchFilter}
         filteredSessions={filteredSessions}

@@ -9,6 +9,7 @@ const mongoSanitize = require('express-mongo-sanitize')
 const authRoutes = require('./routes/authRoutes')
 const interviewRoutes = require('./routes/interviewRoutes')
 const bookmarkRoutes = require('./routes/bookmarkRoutes')
+const adminRoutes = require('./routes/adminRoutes')
 const { notFound, errorHandler } = require('./middleware/errorMiddleware')
 
 const app = express()
@@ -55,13 +56,12 @@ app.use(
     origin(origin, callback) {
       if (!origin) return callback(null, true)
       const cleanOrigin = origin.replace(/\/$/, '')
-      if (
-        allowedOrigins.length === 0 ||
-        allowedOrigins.includes(cleanOrigin) ||
-        cleanOrigin.startsWith('http://localhost:') ||
-        cleanOrigin.startsWith('http://127.0.0.1:') ||
-        cleanOrigin.endsWith('.vercel.app')
-      ) {
+      const isAllowedList = allowedOrigins.includes(cleanOrigin)
+      const isLocalOrigin =
+        isDev &&
+        (cleanOrigin.startsWith('http://localhost:') || cleanOrigin.startsWith('http://127.0.0.1:'))
+
+      if (isAllowedList || isLocalOrigin || (isDev && allowedOrigins.length === 0)) {
         return callback(null, true)
       }
       return callback(new Error(`CORS policy violation: Origin ${origin} not allowed`))
@@ -72,8 +72,8 @@ app.use(
   })
 )
 
-app.use(express.json({ limit: '10mb' }))
-app.use(express.urlencoded({ limit: '10mb', extended: true }))
+app.use(express.json({ limit: '1mb' }))
+app.use(express.urlencoded({ limit: '1mb', extended: true }))
 app.use(cookieParser())
 app.use(morgan('dev'))
 
@@ -99,6 +99,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes)
 app.use('/api/interviews', interviewRoutes)
 app.use('/api/bookmarks', bookmarkRoutes)
+app.use('/api/admin', adminRoutes)
 
 // Error handling
 app.use('/api', notFound)

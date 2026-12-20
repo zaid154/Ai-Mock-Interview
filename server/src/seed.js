@@ -138,10 +138,16 @@ async function seed() {
     }
     console.log(`Fallback questions seeded (${questions.length} total).`)
 
-    // 2. Seed default admin account
-    const adminEmail = (process.env.ADMIN_EMAIL || 'zaidm1323@gmail.com').trim().toLowerCase()
-    const adminPassword = process.env.ADMIN_PASSWORD || 'Zaid@9999201255'
-    const adminName = process.env.ADMIN_NAME || 'Mohd Zaid (Admin)'
+    // 2. Seed admin account from environment variables only (no hardcoded password).
+    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
+    const adminPassword = process.env.ADMIN_PASSWORD || ''
+    const adminName = (process.env.ADMIN_NAME || 'Admin').trim()
+
+    if (!adminEmail || !adminPassword) {
+      console.log('Skipping admin account seed (set ADMIN_EMAIL and ADMIN_PASSWORD in server/.env to seed one).')
+      console.log('Database seeding completed successfully.')
+      process.exit(0)
+    }
 
     const existingAdmin = await User.findOne({ email: adminEmail })
     const salt = await bcrypt.genSalt(10)

@@ -8,11 +8,16 @@ function getPasswordStrength(pwd) {
 }
 
 export default function ProfileSecurity({
-  currentPassword, setCurrentPassword, newPassword, setNewPassword,
-  confirmPassword, setConfirmPassword, handleChangePassword, onChangePassword, savingPassword,
+  currentPassword,
+  setCurrentPassword,
+  newPassword,
+  setNewPassword,
+  confirmPassword,
+  setConfirmPassword,
+  onChangePassword,
+  savingPassword,
 }) {
   const strength = getPasswordStrength(newPassword)
-  const onSubmit = onChangePassword || handleChangePassword
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs">
@@ -25,7 +30,7 @@ export default function ProfileSecurity({
         </p>
       </div>
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-4 max-w-xl">
+      <form onSubmit={onChangePassword} className="flex flex-col gap-4 max-w-xl">
         <div>
           <label htmlFor="sec-current-password" className="block text-xs font-semibold text-slate-700 mb-1.5">
             Current Password

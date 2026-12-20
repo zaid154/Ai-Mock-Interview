@@ -3,6 +3,16 @@ const Interview = require('../models/interviewModel')
 const User = require('../models/userModel')
 const Resume = require('../models/resumeModel')
 const { generateQuestions, generateQuiz, evaluateInterview, extractResumeContext, getFastQuestions, generateFollowUpProbe } = require('../services/aiService')
+const { MAX_ANSWER_CHARS, MAX_NOTE_CHARS, MAX_SESSION_NOTES_CHARS, sanitizeUntrustedText } = require('../utils/aiSecurity')
+
+function computeScoreMeta(questions = []) {
+  if (!Array.isArray(questions) || questions.length === 0) return null
+  if (questions.every((q) => q.score === undefined || q.score === null)) return null
+  const totalScore = questions.reduce((sum, q) => sum + (Number(q.score) || 0), 0)
+  const maxScore = questions.length * 10
+  const percentage = Math.max(0, Math.min(100, Math.round((totalScore / maxScore) * 100)))
+  return { totalScore, maxScore, percentage }
+}
 
 function publicInterview(interview) {
   const obj = interview.toObject ? interview.toObject() : interview
@@ -14,6 +24,14 @@ function publicInterview(interview) {
         ? { ...q, score: 0, feedback: 'No response was submitted for this question.' }
         : q
     )
+  }
+  if (obj.status === 'completed') {
+    const meta = computeScoreMeta(obj.questions)
+    if (meta) {
+      obj.totalScore = meta.totalScore
+      obj.maxScore = meta.maxScore
+      obj.overallScore = meta.percentage
+    }
   }
   return obj
 }
@@ -81,13 +99,60 @@ async function startInterview(req, res) {
   res.status(201).json({ interview: publicInterview(interview) })
 }
 
+function computeRubricAverages(interviews = []) {
+  let techSum = 0
+  let depthSum = 0
+  let flowSum = 0
+  let commSum = 0
+  let count = 0
+
+  for (const session of interviews) {
+    if (session.status !== 'completed' || !Array.isArray(session.questions)) continue
+    for (const q of session.questions) {
+      if (!q.rubric || typeof q.rubric !== 'object') continue
+      const tech = Number(q.rubric.technicalAccuracy) || 0
+      const depth = Number(q.rubric.depthAndTradeoffs) || 0
+      const flow = Number(q.rubric.structureAndFlow) || 0
+      const comm = Number(q.rubric.communication) || 0
+      if (tech + depth + flow + comm === 0) continue
+      techSum += tech
+      depthSum += depth
+      flowSum += flow
+      commSum += comm
+      count += 1
+    }
+  }
+
+  if (count === 0) return null
+
+  return {
+    sampleSize: count,
+    technicalAccuracy: Math.min(100, Math.round((techSum / (count * 3)) * 100)),
+    depthAndTradeoffs: Math.min(100, Math.round((depthSum / (count * 3)) * 100)),
+    structureAndFlow: Math.min(100, Math.round((flowSum / (count * 2)) * 100)),
+    communication: Math.min(100, Math.round((commSum / (count * 2)) * 100)),
+  }
+}
+
 async function listInterviews(req, res) {
   const interviews = await Interview.find({ user: req.userId })
     .sort({ createdAt: -1 })
     .select('role category experience difficulty mode timerMinutes status overallScore createdAt questions notes')
     .lean()
 
-  res.json({ interviews: interviews.map(({ questions, ...item }) => ({ ...item, questionCount: questions?.length || 0 })) })
+  const rubricAverages = computeRubricAverages(interviews)
+
+  res.json({
+    rubricAverages,
+    interviews: interviews.map(({ questions, ...item }) => {
+      const meta = item.status === 'completed' ? computeScoreMeta(questions) : null
+      return {
+        ...item,
+        questionCount: questions?.length || 0,
+        ...(meta ? { overallScore: meta.percentage, totalScore: meta.totalScore, maxScore: meta.maxScore } : {}),
+      }
+    }),
+  })
 }
 
 async function getInterview(req, res) {
@@ -106,9 +171,16 @@ async function submitInterview(req, res) {
   if (interview.mode === 'quiz') {
     let correct = 0
     interview.questions.forEach((q, i) => {
-      const n = Number(answers[i])
-      const picked = answers[i] !== '' && answers[i] !== null && Number.isInteger(n) && n >= 0 && n < q.options.length ? n : null
+      const raw = answers[i]
+      const isObj = raw !== null && typeof raw === 'object'
+      const value = isObj ? raw.answer : raw
+      const n = Number(value)
+      const picked =
+        value !== '' && value !== null && value !== undefined && Number.isInteger(n) && n >= 0 && n < q.options.length
+          ? n
+          : null
       q.selectedIndex = picked
+      if (isObj && typeof raw.notes === 'string') q.notes = sanitizeUntrustedText(raw.notes, MAX_NOTE_CHARS)
       const right = picked === q.correctIndex
       if (right) correct += 1
       q.score = right ? 10 : 0
@@ -117,7 +189,15 @@ async function submitInterview(req, res) {
     interview.overallScore = Math.round((correct / (interview.questions.length || 1)) * 100)
     interview.summary = `You scored ${correct} out of ${interview.questions.length} on this quiz.`
   } else {
-    interview.questions.forEach((q, i) => { q.answer = String(answers[i] ?? '').trim() })
+    interview.questions.forEach((q, i) => {
+      const raw = answers[i]
+      const isObj = raw !== null && typeof raw === 'object'
+      q.answer = sanitizeUntrustedText(isObj ? raw.answer : raw, MAX_ANSWER_CHARS)
+      if (isObj && typeof raw.notes === 'string') {
+        q.notes = sanitizeUntrustedText(raw.notes, MAX_NOTE_CHARS)
+      }
+      // Do not overwrite server-generated q.followUpPrompt from client submit payload.
+    })
     const result = await evaluateInterview(interview.role, interview.questions.map((q) => ({ prompt: q.prompt, answer: q.answer })))
     interview.questions.forEach((q, i) => {
       const hasAnswer = Boolean(q.answer)
@@ -138,12 +218,13 @@ async function submitInterview(req, res) {
 }
 
 async function probeFollowUp(req, res) {
-  const { questionIndex, answer } = req.body
+  const { questionIndex, answer, candidateAnswer } = req.body
   const interview = await Interview.findOne({ _id: req.params.id, user: req.userId })
   const q = interview?.questions?.[questionIndex]
   if (!interview || !q) return res.status(404).json({ error: 'Interview or question not found' })
 
-  const followUp = await generateFollowUpProbe(interview.role, q.prompt, answer || q.answer)
+  const safeAnswer = sanitizeUntrustedText(candidateAnswer || answer || q.answer, MAX_ANSWER_CHARS)
+  const followUp = await generateFollowUpProbe(interview.role, q.prompt, safeAnswer)
   q.followUpPrompt = followUp
   await interview.save()
   res.json({ ok: true, followUpPrompt: followUp })
@@ -155,40 +236,13 @@ async function updateNotes(req, res) {
   if (!interview) return res.status(404).json({ error: 'Interview not found' })
 
   if (typeof questionIndex === 'number' && interview.questions[questionIndex]) {
-    interview.questions[questionIndex].notes = String(notes || '').trim()
+    interview.questions[questionIndex].notes = sanitizeUntrustedText(notes, MAX_NOTE_CHARS)
   } else {
-    interview.notes = String(notes || '').trim()
+    interview.notes = sanitizeUntrustedText(notes, MAX_SESSION_NOTES_CHARS)
   }
 
   await interview.save()
   res.json({ ok: true, interview: publicInterview(interview) })
-}
-
-async function getLeaderboard(_req, res) {
-  const stats = await Interview.aggregate([
-    { $match: { status: 'completed' } },
-    { $group: { _id: '$user', totalCompleted: { $sum: 1 }, avgScore: { $avg: '$overallScore' }, highestScore: { $max: '$overallScore' } } },
-    { $sort: { avgScore: -1, totalCompleted: -1 } },
-    { $limit: 20 },
-  ])
-
-  const users = await User.find({ _id: { $in: stats.map((s) => s._id) } }).select('name avatar bio').lean()
-  const userMap = new Map(users.map((u) => [String(u._id), u]))
-
-  const leaderboard = stats.map((stat, idx) => {
-    const info = userMap.get(String(stat._id)) || { name: 'Anonymous User', avatar: '', bio: '' }
-    return {
-      rank: idx + 1,
-      userId: stat._id,
-      name: info.name,
-      avatar: info.avatar,
-      bio: info.bio,
-      totalCompleted: stat.totalCompleted,
-      avgScore: Math.round(stat.avgScore || 0),
-      highestScore: stat.highestScore || 0,
-    }
-  })
-  res.json({ leaderboard })
 }
 
 async function deleteInterview(req, res) {
@@ -272,45 +326,15 @@ async function removeActiveResume(req, res) {
   res.json({ ok: true })
 }
 
-async function generateQuestionBatch(req, res) {
-  const { role, difficulty, count = 2, experience = 'Fresher', mode = 'questions', category = 'General', excludePrompts = [] } = req.body
-  const activeResume = await Resume.findOne({ user: req.userId, isActive: true })
-  const resumeContext = activeResume ? activeResume.resumeContext : null
-  const hasResume = Boolean(resumeContext && (resumeContext.skills?.length || resumeContext.projects?.length))
-
-  if (!hasResume && !role) return res.status(400).json({ error: 'Tell us the role you want to practise for' })
-
-  let questions
-  if (mode === 'quiz') {
-    try {
-      const quiz = await generateQuiz(role, difficulty, Number(count), experience, resumeContext, category, excludePrompts)
-      questions = quiz.map((q) => ({ prompt: q.prompt, options: q.options, correctIndex: q.correctIndex, selectedIndex: null }))
-    } catch {
-      return res.status(503).json({ error: 'Quiz mode requires an active Gemini API key. Add one in admin settings or use Q&A mode.' })
-    }
-  } else {
-    try {
-      const prompts = await generateQuestions(role, difficulty, Number(count), experience, resumeContext, category, excludePrompts)
-      questions = prompts.map((prompt) => ({ prompt }))
-    } catch {
-      return res.status(503).json({ error: hasResume ? 'Resume-tailored question generation failed. Please verify API key.' : 'Question generation failed.' })
-    }
-  }
-
-  return res.json({ ok: true, questions })
-}
-
 module.exports = {
   startInterview,
   listInterviews,
   getInterview,
   submitInterview,
   updateNotes,
-  getLeaderboard,
   deleteInterview,
   uploadResume,
   getActiveResume,
   removeActiveResume,
-  generateQuestionBatch,
   probeFollowUp,
 }

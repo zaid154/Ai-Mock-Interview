@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { apiError } from '../lib/api'
+import { normalizePrompt } from '../lib/text'
 import ScoreChart from '../components/ScoreChart'
 import QuestionEvaluationList from '../components/QuestionEvaluationList'
-import { RotateCcw, LayoutDashboard, Save, CheckCircle2, Award, FileText, Download } from 'lucide-react'
+import { RotateCcw, LayoutDashboard, Save, FileText, Download } from 'lucide-react'
 
 function verdict(score) {
   if (score >= 80) return { label: 'Strong Hire', badge: 'bg-emerald-50 text-emerald-800 border-emerald-300' }
@@ -23,9 +24,18 @@ export default function Results() {
   useEffect(() => {
     async function loadResults() {
       try {
-        const { data } = await api.get(`/interviews/${id}`)
-        setInterview(data.interview)
-        setSessionNotes(data.interview.notes || '')
+        const [intRes, bmRes] = await Promise.all([
+          api.get(`/interviews/${id}`),
+          api.get('/bookmarks').catch(() => null),
+        ])
+        setInterview(intRes.data.interview)
+        setSessionNotes(intRes.data.interview.notes || '')
+
+        const map = {}
+        ;(bmRes?.data?.bookmarks || []).forEach((b) => {
+          map[normalizePrompt(b.prompt)] = true
+        })
+        setBookmarkedMap(map)
       } catch (err) {
         toast.error(apiError(err, 'Failed to load results'))
       } finally {
@@ -48,24 +58,27 @@ export default function Results() {
   }
 
   async function handleBookmarkQuestion(q) {
-    const isBookmarked = !!bookmarkedMap[q._id || q.question || q.prompt]
+    const key = normalizePrompt(q.prompt)
+    if (!key) return toast.error('Could not bookmark this question')
+    const wasBookmarked = Boolean(bookmarkedMap[key])
+    setBookmarkedMap((prev) => ({ ...prev, [key]: !wasBookmarked }))
+
     try {
-      if (isBookmarked) {
-        await api.delete(`/bookmarks/by-question?question=${encodeURIComponent(q.question || q.prompt)}`)
-        setBookmarkedMap((prev) => ({ ...prev, [q._id || q.question || q.prompt]: false }))
-        toast.success('Question removed from bookmarks')
-      } else {
-        await api.post('/bookmarks', {
-          question: q.question || q.prompt,
-          idealAnswer: q.idealAnswer || q.feedback,
-          role: interview.role,
-          category: interview.category || 'General',
-          interviewId: id,
-        })
-        setBookmarkedMap((prev) => ({ ...prev, [q._id || q.question || q.prompt]: true }))
-        toast.success('Question saved to bookmarks')
-      }
+      const { data } = await api.post('/bookmarks/toggle', {
+        prompt: q.prompt,
+        modelAnswer: q.modelAnswer || q.idealAnswer || '',
+        answer: q.answer || '',
+        feedback: q.feedback || '',
+        rubric: q.rubric,
+        talkingPoints: q.talkingPoints || [],
+        notes: q.notes || '',
+        role: interview.role,
+        category: interview.category || 'General',
+      })
+      setBookmarkedMap((prev) => ({ ...prev, [key]: Boolean(data.bookmarked) }))
+      toast.success(data.bookmarked ? 'Question saved to bookmarks' : 'Question removed from bookmarks')
     } catch (err) {
+      setBookmarkedMap((prev) => ({ ...prev, [key]: wasBookmarked }))
       toast.error(apiError(err, 'Failed to update bookmark'))
     }
   }
@@ -89,19 +102,28 @@ export default function Results() {
     )
   }
 
+  const questions = interview.questions || []
+  const maxScore = questions.length * 10
+  const totalScore = questions.reduce((sum, q) => sum + (Number(q.score) || 0), 0)
+  const overallPercent =
+    maxScore > 0
+      ? Math.max(0, Math.min(100, Math.round((totalScore / maxScore) * 100)))
+      : (interview.overallScore || 0)
+
   function exportScorecard() {
     if (!interview) return
     let report = '# Technical Assessment Scorecard: ' + (interview.role || 'Screen') + '\n'
     report += 'Category: ' + (interview.category || 'General') + ' | Completed: ' + new Date(interview.updatedAt || interview.createdAt).toLocaleDateString() + '\n'
-    report += 'Overall Score: ' + (interview.overallScore || 0) + '%\n\n'
+    report += 'Overall Score: ' + overallPercent + '%' + (maxScore > 0 ? ` (${totalScore}/${maxScore} pts)` : '') + '\n\n'
     report += '## Summary Assessment\n' + (interview.summary || 'Assessment completed successfully.') + '\n\n'
     report += '## Question-by-Question Breakdown\n\n'
-    ;(interview.questions || []).forEach((q, idx) => {
+    questions.forEach((q, idx) => {
       report += '### Question ' + (idx + 1) + ' (' + (q.score || 0) + '/10 pts)\n'
       report += '**Prompt:** ' + q.prompt + '\n\n'
       report += '**Candidate Answer:**\n' + (q.answer || '(No answer recorded)') + '\n\n'
       if (q.feedback) report += '**Rubric Notes:**\n' + q.feedback + '\n\n'
-      if (q.idealAnswer) report += '**Model Solution:**\n' + q.idealAnswer + '\n\n'
+      const solution = q.modelAnswer || q.idealAnswer
+      if (solution) report += '**Model Solution:**\n' + solution + '\n\n'
       report += '---\n\n'
     })
     const blob = new Blob([report], { type: 'text/markdown;charset=utf-8' })
@@ -114,7 +136,7 @@ export default function Results() {
     toast.success('Scorecard exported as Markdown report!')
   }
 
-  const v = verdict(interview.overallScore || 0)
+  const v = verdict(overallPercent)
 
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex-1 flex flex-col w-full">
@@ -168,11 +190,20 @@ export default function Results() {
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
             Overall Readiness Score
           </span>
-          <div className="text-3xl font-black text-slate-900 font-mono">
-            {interview.overallScore || 0}%
+          <div className="flex items-baseline gap-2.5 flex-wrap">
+            <span className="text-3xl font-black text-slate-900 font-mono">
+              {overallPercent}%
+            </span>
+            {maxScore > 0 && (
+              <span className="text-sm font-semibold text-slate-500 font-mono">
+                ({totalScore} / {maxScore} pts)
+              </span>
+            )}
           </div>
           <div className="text-[11px] text-slate-500 mt-2">
-            Calibrated against engineering rubric benchmarks
+            {maxScore > 0
+              ? `Scored ${totalScore} out of ${maxScore} points across ${questions.length} ${questions.length === 1 ? 'question' : 'questions'}`
+              : 'Calibrated against engineering rubric benchmarks'}
           </div>
         </div>
 
@@ -190,13 +221,13 @@ export default function Results() {
 
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-            Target Seniority
+            Difficulty
           </span>
           <div className="text-xl font-bold text-slate-900 capitalize">
-            {interview.difficulty || 'Intermediate'}
+            {interview.difficulty || 'Medium'}
           </div>
           <div className="text-[11px] text-slate-500 mt-2">
-            Level-calibrated evaluation criteria
+            {interview.experience ? `${interview.experience} level session` : 'Practice session'}
           </div>
         </div>
       </div>

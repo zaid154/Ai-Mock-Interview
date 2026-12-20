@@ -11,6 +11,8 @@ function normalizePrompt(val) {
     .trim()
 }
 
+// Escapes special regex characters (like ., *, +, ?, (, ), [, ]) so user text
+// is treated as plain literal text inside `new RegExp(...)`.
 function escapeRegex(string) {
   return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }

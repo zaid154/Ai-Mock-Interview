@@ -87,7 +87,7 @@ export default function QuestionEvaluationList({
             )}
 
             {/* Ideal Solution Accordion */}
-            {q.idealAnswer && (
+            {(q.modelAnswer || q.idealAnswer) && (
               <div className="pt-1">
                 <button
                   type="button"
@@ -104,7 +104,7 @@ export default function QuestionEvaluationList({
                       <CheckCircle2 size={13} />
                       <span>Recommended Technical Architecture</span>
                     </div>
-                    {q.idealAnswer}
+                    {q.modelAnswer || q.idealAnswer}
                   </div>
                 )}
               </div>

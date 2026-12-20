@@ -25,7 +25,7 @@ export default function Profile() {
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [savingPassword, setSavingPassword] = useState(false)
-  const [stats, setStats] = useState({ totalInterviews: 0, totalQuizzes: 0, avgScore: 0, highestScore: 0, bookmarksCount: 0 })
+  const [stats, setStats] = useState({ totalSessions: 0, totalCompleted: 0, avgScore: 0, highestScore: 0, bookmarksCount: 0 })
 
   useEffect(() => {
     if (!user) return
@@ -45,8 +45,8 @@ export default function Profile() {
         const completed = list.filter((i) => i.status === 'completed')
         const scores = completed.map((i) => i.overallScore || 0)
         setStats({
-          totalInterviews: completed.filter((i) => i.mode !== 'quiz').length,
-          totalQuizzes: completed.filter((i) => i.mode === 'quiz').length,
+          totalSessions: list.length,
+          totalCompleted: completed.length,
           avgScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
           highestScore: scores.length ? Math.max(...scores) : 0,
           bookmarksCount: bmRes.data?.bookmarks?.length || 0,
@@ -102,7 +102,7 @@ export default function Profile() {
               <h1 className="text-2xl font-bold tracking-tight text-slate-900">
                 {user?.name || 'Candidate Profile'}
               </h1>
-              {user?.isEmailVerified ? (
+              {user?.isEmailVerified || user?.isVerified ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                   <ShieldCheck size={13} className="text-emerald-600" /> Verified
                 </span>

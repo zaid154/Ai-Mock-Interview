@@ -23,8 +23,9 @@ export default function ForgotPassword() {
     try {
       if (step === 1) {
         const { data } = await api.post('/auth/forgot-password', { email: form.email })
-        if (data.devOtp) {
-          toast.success(`Reset code: ${data.devOtp}`, { duration: 10000 })
+        const fallbackCode = data.devCode || data.devOtp
+        if (fallbackCode) {
+          toast.success(`Reset code: ${fallbackCode}`, { duration: 10000 })
         } else {
           toast.success('Reset code sent to your email!')
         }
@@ -56,10 +57,12 @@ export default function ForgotPassword() {
             <div className="w-7 h-7 rounded-lg overflow-hidden border border-white/20 p-1 bg-white/10 backdrop-blur-md shadow-md">
               <img src="/logo.png" alt="Logo" className="w-full h-full object-contain" />
             </div>
-            <span className="font-bold text-sm text-white drop-shadow-sm">MockMate <span className="text-blue-400 text-xs">AI</span></span>
+            <span className="font-bold text-sm text-white drop-shadow-sm">
+              MockMate <span className="text-blue-200 bg-blue-950/60 px-1.5 py-0.5 rounded text-[11px] font-semibold">AI</span>
+            </span>
           </Link>
           <div className="relative z-10">
-            <h3 className="font-semibold text-sm drop-shadow-sm">Prepare for your next technical round</h3>
+            <h3 className="font-semibold text-sm text-white drop-shadow-sm">Prepare for your next technical round</h3>
             <p className="text-[11px] text-slate-300 mt-0.5 leading-relaxed drop-shadow-sm">Realistic coding simulations with real-time AI feedback.</p>
           </div>
         </div>
@@ -127,17 +130,19 @@ export default function ForgotPassword() {
 
           <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
             {step === 2 ? (
-              <button type="button" onClick={() => setStep(1)} className="text-slate-500 hover:text-slate-800 cursor-pointer">
-                ← Change email
-              </button>
+              <>
+                <button type="button" onClick={() => setStep(1)} className="text-slate-500 hover:text-slate-800 cursor-pointer">
+                  ← Change email
+                </button>
+                <Link to="/login" className="font-semibold text-blue-600 hover:underline">
+                  Sign in
+                </Link>
+              </>
             ) : (
               <Link to="/login" className="text-slate-500 hover:text-blue-600">
                 ← Back to Sign in
               </Link>
             )}
-            <Link to="/login" className="font-semibold text-blue-600 hover:underline">
-              Sign in
-            </Link>
           </div>
         </div>
       </div>

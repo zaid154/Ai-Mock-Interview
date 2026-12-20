@@ -2,13 +2,11 @@ import { useState, useEffect, useRef } from 'react'
 import {
   Bookmark,
   FileText,
-  RotateCcw,
   Edit3,
   Mic,
   MicOff,
   Layers,
   Sparkles,
-  HelpCircle,
   MessageSquarePlus,
   ChevronLeft,
   ChevronRight,
@@ -16,6 +14,10 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import FormattedPrompt from '../FormattedPrompt'
+
+const MAX_ANSWER_CHARS = 3000
+const MAX_STAR_SECTION_CHARS = 700
+const MAX_NOTE_CHARS = 1000
 
 const STAR_SECTIONS = [
   {
@@ -122,15 +124,25 @@ export default function QuestionWorkbench({
 
   function handleApplyStar() {
     const parts = STAR_SECTIONS.filter((s) => star[s.key].trim()).map(
-      (s) => `**${s.label.split(' ')[0]}:** ${star[s.key].trim()}`
+      (s) => `**${s.label.split(' ')[0]}:** ${star[s.key].trim().slice(0, MAX_STAR_SECTION_CHARS)}`
     )
     if (!parts.length) return toast.error('Fill in at least one STAR section before inserting.')
-    onUpdateAnswer(parts.join('\n\n'))
+    onUpdateAnswer(parts.join('\n\n').slice(0, MAX_ANSWER_CHARS))
     setActiveTab('freeform')
     toast.success('STAR framework response assembled!')
   }
 
   if (!question) return null
+
+  let depthLabel = 'Thorough response'
+  let depthBadgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
+  if (wordCount < 30) {
+    depthLabel = 'Add more depth'
+    depthBadgeClass = 'bg-amber-50 text-amber-700 border border-amber-200/60'
+  } else if (wordCount < 120) {
+    depthLabel = 'Good depth'
+    depthBadgeClass = 'bg-blue-50 text-blue-700 border border-blue-200/60'
+  }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start w-full">
@@ -295,13 +307,19 @@ export default function QuestionWorkbench({
 
             {STAR_SECTIONS.map((sec) => (
               <div key={sec.key}>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                  {sec.label}
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-700">
+                    {sec.label}
+                  </label>
+                  <span className="text-[10px] font-mono text-slate-400">
+                    {star[sec.key].length}/{MAX_STAR_SECTION_CHARS}
+                  </span>
+                </div>
                 <textarea
                   rows={sec.rows}
+                  maxLength={MAX_STAR_SECTION_CHARS}
                   value={star[sec.key]}
-                  onChange={(e) => setStar({ ...star, [sec.key]: e.target.value })}
+                  onChange={(e) => setStar({ ...star, [sec.key]: e.target.value.slice(0, MAX_STAR_SECTION_CHARS) })}
                   placeholder={sec.placeholder}
                   className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white"
                 />
@@ -329,29 +347,33 @@ export default function QuestionWorkbench({
           <div className="space-y-2">
             <textarea
               value={answer}
+              maxLength={MAX_ANSWER_CHARS}
               onChange={(e) => onUpdateAnswer(e.target.value)}
               placeholder="Type or voice-dictate your structured response here... Explain architecture trade-offs, algorithms, code implementation patterns, or production edge cases."
               rows={11}
               className="w-full p-3.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-xs sm:text-sm font-sans leading-relaxed text-slate-800 transition bg-slate-50/30 focus:bg-white resize-y"
             />
 
-            <div className="flex items-center justify-between text-xs text-slate-500 pt-0.5">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between text-xs text-slate-500 pt-0.5 flex-wrap gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-mono flex items-center gap-1 font-semibold text-slate-700 text-[11px]">
                   <FileText size={12} className="text-slate-400" />
                   {wordCount} {wordCount === 1 ? 'word' : 'words'}
                 </span>
+                <span
+                  className={`font-mono text-[11px] ${
+                    answer.length >= MAX_ANSWER_CHARS
+                      ? 'text-rose-600 font-semibold'
+                      : answer.length >= MAX_ANSWER_CHARS * 0.9
+                      ? 'text-amber-600 font-semibold'
+                      : 'text-slate-400'
+                  }`}
+                >
+                  {answer.length.toLocaleString()} / {MAX_ANSWER_CHARS.toLocaleString()} chars
+                </span>
                 {wordCount > 0 && (
-                  <span
-                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                      wordCount < 30
-                        ? 'bg-amber-50 text-amber-700 border border-amber-200/60'
-                        : wordCount < 120
-                        ? 'bg-blue-50 text-blue-700 border border-blue-200/60'
-                        : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
-                    }`}
-                  >
-                    {wordCount < 30 ? 'Add more depth' : wordCount < 120 ? 'Good depth' : 'Thorough response'}
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${depthBadgeClass}`}>
+                    {depthLabel}
                   </span>
                 )}
               </div>
@@ -380,6 +402,7 @@ export default function QuestionWorkbench({
           <input
             id="workbench-note"
             type="text"
+            maxLength={MAX_NOTE_CHARS}
             value={note}
             onChange={(e) => onUpdateNote(e.target.value)}
             placeholder="Jot down quick reminders, bullet points, or edge cases..."

@@ -6,6 +6,9 @@ import { normalizePrompt } from '../lib/text'
 import InterviewHUD from '../components/interview/InterviewHUD'
 import QuestionWorkbench from '../components/interview/QuestionWorkbench'
 
+const MAX_ANSWER_CHARS = 3000
+const MAX_NOTE_CHARS = 1000
+
 export default function Interview() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -101,11 +104,22 @@ export default function Interview() {
   }, [currentAnswer])
 
   function updateAnswer(value) {
-    setAnswers((prev) => prev.map((a, i) => (i === current ? (typeof value === 'function' ? value(a) : value) : a)))
+    setAnswers((prev) =>
+      prev.map((a, i) => {
+        if (i !== current) return a
+        const next = String((typeof value === 'function' ? value(a) : value) ?? '')
+        if (next.length > MAX_ANSWER_CHARS) {
+          toast.error(`Answer limit reached (${MAX_ANSWER_CHARS.toLocaleString()} characters max).`, { id: 'answer-limit' })
+          return next.slice(0, MAX_ANSWER_CHARS)
+        }
+        return next
+      })
+    )
   }
 
   function updateNote(value) {
-    setNotes((prev) => prev.map((n, i) => (i === current ? value : n)))
+    const next = String(value ?? '').slice(0, MAX_NOTE_CHARS)
+    setNotes((prev) => prev.map((n, i) => (i === current ? next : n)))
   }
 
   function clearCurrentAnswer() {
@@ -125,7 +139,7 @@ export default function Interview() {
         category: interview.category || 'General',
         interviewId: interview._id,
       })
-      toast.success(data.action === 'bookmarked' ? 'Question saved to bookmarks' : 'Question removed from bookmarks')
+      toast.success(data.bookmarked ? 'Question saved to bookmarks' : 'Question removed from bookmarks')
     } catch {
       setBookmarkedMap((prev) => ({ ...prev, [key]: currentStatus }))
       toast.error('Could not update bookmark')
@@ -133,19 +147,22 @@ export default function Interview() {
   }
 
   async function handleProbeFollowUp() {
-    if (!currentAnswer.trim()) return toast.error('Enter an answer before asking for a follow-up probe.')
+    const trimmed = currentAnswer.trim()
+    if (trimmed.length < 3) {
+      return toast.error('Enter a brief answer before asking for a follow-up probe.', { id: 'probe-error' })
+    }
     setProbing(true)
     try {
       const { data } = await api.post(`/interviews/${id}/probe`, {
         questionIndex: current,
-        candidateAnswer: currentAnswer,
+        candidateAnswer: trimmed.slice(0, MAX_ANSWER_CHARS),
       })
       if (data.followUpPrompt) {
         setFollowUpMap((prev) => ({ ...prev, [current]: data.followUpPrompt }))
         toast.success('Interviewer follow-up generated!')
       }
     } catch (err) {
-      toast.error(apiError(err, 'Failed to generate follow-up question'))
+      toast.error(apiError(err, 'Failed to generate follow-up question'), { id: 'probe-error' })
     } finally {
       setProbing(false)
     }
@@ -158,13 +175,16 @@ export default function Interview() {
 
   async function submit() {
     if (answeredCount === 0) {
-      return toast.error('Please answer at least one question before finishing.')
+      return toast.error('Please answer at least one question before finishing.', { id: 'submit-interview-error' })
+    }
+    const overLimit = answers.some((a) => a.length > MAX_ANSWER_CHARS)
+    if (overLimit) {
+      return toast.error(`Each answer must be at most ${MAX_ANSWER_CHARS.toLocaleString()} characters.`, { id: 'submit-interview-error' })
     }
     setSubmitting(true)
     const payload = answers.map((answer, i) => ({
-      answer,
-      notes: notes[i] || '',
-      followUpPrompt: followUpMap[i] || '',
+      answer: answer.slice(0, MAX_ANSWER_CHARS),
+      notes: (notes[i] || '').slice(0, MAX_NOTE_CHARS),
     }))
 
     try {
@@ -172,7 +192,7 @@ export default function Interview() {
       toast.success('Interview submitted! Generating comprehensive rubric evaluation...')
       navigate(`/results/${id}`)
     } catch (err) {
-      toast.error(apiError(err, 'Failed to submit interview'))
+      toast.error(apiError(err, 'Failed to submit interview'), { id: 'submit-interview-error' })
       setSubmitting(false)
     }
   }

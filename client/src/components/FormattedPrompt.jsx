@@ -9,11 +9,12 @@ export function parsePromptBlocks(rawText) {
   }
 
   const blocks = []
-  const regex = /```([a-zA-Z0-9_+-]*)\r?\n?([\s\S]*?)```/g
+  // Matches markdown fenced code blocks like: ```javascript\n...\n```
+  const codeBlockRegex = /```([a-zA-Z0-9_+-]*)\r?\n?([\s\S]*?)```/g
   let lastIndex = 0
   let match
 
-  while ((match = regex.exec(normalized)) !== null) {
+  while ((match = codeBlockRegex.exec(normalized)) !== null) {
     if (match.index > lastIndex) {
       const textChunk = normalized.slice(lastIndex, match.index)
       if (textChunk.trim()) {
@@ -21,9 +22,10 @@ export function parsePromptBlocks(rawText) {
       }
     }
     const lang = (match[1] || '').trim().toLowerCase() || 'code'
-    const code = match[2].replace(/^\r?\n+|\r?\n+$/g, '')
+    // Remove only blank outer lines while keeping code indentation intact.
+    const code = match[2].replaceAll('\r\n', '\n').trim()
     blocks.push({ type: 'code', lang, content: code })
-    lastIndex = regex.lastIndex
+    lastIndex = codeBlockRegex.lastIndex
   }
 
   if (lastIndex < normalized.length) {
@@ -38,6 +40,7 @@ export function parsePromptBlocks(rawText) {
 
 function renderInline(text) {
   if (!text) return null
+  // Split text on inline code snippets wrapped in single backticks: `code`
   const segments = text.split(/(`[^`]+`)/g)
   return segments.map((seg, i) => {
     if (seg.startsWith('`') && seg.endsWith('`') && seg.length >= 2) {

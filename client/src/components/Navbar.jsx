@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import NavDrawer from './NavDrawer'
-import { Menu, ChevronDown, User, LogOut } from 'lucide-react'
+import { Menu, ChevronDown, User, LogOut, ShieldCheck } from 'lucide-react'
 
 export default function Navbar() {
   const { user, logout } = useAuth()
@@ -34,6 +34,8 @@ export default function Navbar() {
 
   const isPracticeActive = location.pathname === '/practice' || location.pathname.startsWith('/interview')
   const isBookmarksActive = location.pathname === '/bookmarks'
+  const isAdminActive = location.pathname.startsWith('/admin')
+  const isAdmin = user?.role === 'admin'
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-all">
@@ -91,6 +93,18 @@ export default function Navbar() {
               >
                 Bookmarks
               </Link>
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className={`text-xs font-medium transition py-1 focus:outline-none outline-none ${
+                    isAdminActive
+                      ? 'text-blue-600 border-b-2 border-blue-600 font-semibold'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Admin
+                </Link>
+              )}
             </nav>
           )}
         </div>
@@ -126,6 +140,16 @@ export default function Navbar() {
                   </div>
 
                   <div className="py-1">
+                    {isAdmin && (
+                      <Link
+                        to="/admin"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50 transition"
+                        role="menuitem"
+                      >
+                        <ShieldCheck size={14} className="text-blue-600" aria-hidden="true" /> Admin Panel
+                      </Link>
+                    )}
                     <Link
                       to="/profile"
                       onClick={() => setUserMenuOpen(false)}

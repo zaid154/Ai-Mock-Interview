@@ -1,17 +1,33 @@
 import { useState } from 'react'
-import { Clock, Trash2, Search, ArrowRight, Plus, Award, TrendingUp, Briefcase, CheckCircle2, Bookmark, BarChart2, Check, AlertCircle } from 'lucide-react'
+import { Clock, Trash2, Search, ArrowRight, Plus, Award, TrendingUp, Briefcase, CheckCircle2, Bookmark, BarChart2, Check } from 'lucide-react'
 
 export default function PerformanceHub({
-  user, sessions, completedSessions, avgScore, searchFilter, setSearchFilter,
-  filteredSessions, fetchingSessions, deleteSession, navigate, onOpenStudio,
+  user,
+  sessions,
+  completedSessions,
+  avgScore,
+  rubricAverages,
+  searchFilter,
+  setSearchFilter,
+  filteredSessions,
+  fetchingSessions,
+  deleteSession,
+  navigate,
+  onOpenStudio,
 }) {
   const [statusTab, setStatusTab] = useState('all') // 'all' | 'completed' | 'in_progress'
   const firstName = user?.name?.split(' ')[0] || 'Candidate'
   const targetRole = user?.targetRole || 'Fullstack Developer'
 
   const inProgressSessions = sessions.filter((s) => s.status !== 'completed')
-  const totalQuestionsEvaluated = sessions.reduce((acc, s) => acc + (s.questionCount || 5), 0)
-  const completionRate = sessions.length ? Math.round((completedSessions.length / sessions.length) * 100) : 0
+  // Count only questions from completed sessions.
+  const totalQuestionsEvaluated = completedSessions.reduce(
+    (acc, s) => acc + (s.questionCount || 0),
+    0
+  )
+  const completionRate = sessions.length
+    ? Math.round((completedSessions.length / sessions.length) * 100)
+    : 0
 
   // Filter by status tab + search query
   const displayedSessions = filteredSessions.filter((s) => {
@@ -20,10 +36,38 @@ export default function PerformanceHub({
     return true
   })
 
-  // Rubric benchmark estimations based on candidate avg score
-  const accuracyScore = avgScore ? Math.min(100, Math.max(50, Math.round(avgScore * 0.98))) : 0
-  const tradeoffScore = avgScore ? Math.min(100, Math.max(45, Math.round(avgScore * 0.94))) : 0
-  const communicationScore = avgScore ? Math.min(100, Math.max(55, Math.round(avgScore * 1.02))) : 0
+  let scoreBadgeLabel = 'In Progress'
+  if (avgScore >= 85) scoreBadgeLabel = 'Strong Hire'
+  else if (avgScore >= 70) scoreBadgeLabel = 'Proficient'
+
+  const rubricBars = rubricAverages
+    ? [
+        {
+          label: 'Technical Accuracy',
+          value: rubricAverages.technicalAccuracy,
+          desc: 'Correctness of concepts and code',
+          barClass: 'bg-blue-600',
+        },
+        {
+          label: 'Depth & Trade-offs',
+          value: rubricAverages.depthAndTradeoffs,
+          desc: 'Edge cases, scaling, and alternatives',
+          barClass: 'bg-emerald-600',
+        },
+        {
+          label: 'Structure & Flow',
+          value: rubricAverages.structureAndFlow,
+          desc: 'Organized reasoning and clarity',
+          barClass: 'bg-indigo-600',
+        },
+        {
+          label: 'Communication',
+          value: rubricAverages.communication,
+          desc: 'Concise, clear explanations',
+          barClass: 'bg-slate-700',
+        },
+      ]
+    : []
 
   return (
     <div className="flex flex-col gap-6">
@@ -43,7 +87,7 @@ export default function PerformanceHub({
             Welcome back, {firstName}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-xl">
-            Track historical rubric benchmarks, assess competencies across domains, and launch simulated rounds.
+            Review past interview scores, check your feedback by category, and start a new practice session.
           </p>
         </div>
 
@@ -112,13 +156,13 @@ export default function PerformanceHub({
               <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${
                 avgScore >= 85 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60' : 'bg-blue-50 text-blue-700 border border-blue-200/60'
               }`}>
-                {avgScore >= 85 ? 'Strong Hire' : avgScore >= 70 ? 'Proficient' : 'Calibrating'}
+                {scoreBadgeLabel}
               </span>
             </div>
           </div>
           <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center gap-1.5">
             <Check size={13} className="text-emerald-500 shrink-0" />
-            <span>Calibrated against industry rubrics</span>
+            <span>Average across completed rounds</span>
           </div>
         </div>
 
@@ -164,56 +208,36 @@ export default function PerformanceHub({
         </div>
       </div>
 
-      {/* --- Competency Evaluation Dimensions (Staff Engineer Feature) --- */}
-      {completedSessions.length > 0 && (
+      {/* --- Real Rubric Breakdown (computed from graded DB questions) --- */}
+      {rubricBars.length > 0 && (
         <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-          <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-100">
+          <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-100 flex-wrap">
             <div>
               <h2 className="text-sm font-bold text-slate-900">
-                Rubric Competency Breakdown
+                Score Breakdown by Category
               </h2>
-              <p className="text-xs text-slate-500">
-                Performance across core evaluation pillars based on verified rubric scorecards.
+              <p className="text-xs text-slate-500 m-0">
+                Calculated from your graded answers across completed sessions.
               </p>
             </div>
             <span className="text-xs font-mono text-slate-400">
-              Benchmark v2.4
+              {rubricAverages.sampleSize} graded {rubricAverages.sampleSize === 1 ? 'answer' : 'answers'}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-3.5 rounded-lg bg-slate-50/80 border border-slate-200/70">
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="font-semibold text-slate-700">Technical Depth &amp; Accuracy</span>
-                <span className="font-mono font-bold text-slate-900">{accuracyScore}%</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {rubricBars.map((item) => (
+              <div key={item.label} className="p-3.5 rounded-lg bg-slate-50/80 border border-slate-200/70">
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-semibold text-slate-700">{item.label}</span>
+                  <span className="font-mono font-bold text-slate-900">{item.value}%</span>
+                </div>
+                <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden mb-1.5">
+                  <div className={`${item.barClass} h-1.5 rounded-full`} style={{ width: `${item.value}%` }} />
+                </div>
+                <span className="text-[10px] text-slate-500">{item.desc}</span>
               </div>
-              <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden mb-1.5">
-                <div className="bg-blue-600 h-1.5 rounded-full" style={{ width: `${accuracyScore}%` }} />
-              </div>
-              <span className="text-[10px] text-slate-500">Architecture soundness &amp; syntax precision</span>
-            </div>
-
-            <div className="p-3.5 rounded-lg bg-slate-50/80 border border-slate-200/70">
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="font-semibold text-slate-700">Trade-offs &amp; Edge Cases</span>
-                <span className="font-mono font-bold text-slate-900">{tradeoffScore}%</span>
-              </div>
-              <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden mb-1.5">
-                <div className="bg-emerald-600 h-1.5 rounded-full" style={{ width: `${tradeoffScore}%` }} />
-              </div>
-              <span className="text-[10px] text-slate-500">Latency vs throughput, failure recovery</span>
-            </div>
-
-            <div className="p-3.5 rounded-lg bg-slate-50/80 border border-slate-200/70">
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="font-semibold text-slate-700">Communication &amp; Structure</span>
-                <span className="font-mono font-bold text-slate-900">{communicationScore}%</span>
-              </div>
-              <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden mb-1.5">
-                <div className="bg-indigo-600 h-1.5 rounded-full" style={{ width: `${communicationScore}%` }} />
-              </div>
-              <span className="text-[10px] text-slate-500">STAR methodology &amp; reasoning clarity</span>
-            </div>
+            ))}
           </div>
         </div>
       )}

@@ -192,10 +192,12 @@ async function testEmailDelivery(targetEmail) {
   const start = Date.now()
   const subject = 'MockMate AI - Live Email Delivery Test'
   const text = `This is a live test email from MockMate AI.\nTimestamp: ${new Date().toISOString()}\nDelivery channel verified.`
-  const html = `<div style="font-family:sans-serif;background:#0b0720;color:#f8fafc;padding:24px;border-radius:12px;border:1px solid rgba(168,85,247,0.3)">
-    <h2 style="color:#a855f7;margin-top:0">MockMate AI Email Delivery Test</h2>
-    <p>Your email system is functioning properly and delivering messages directly to your inbox.</p>
-    <p style="font-size:13px;color:#94a3b8">Timestamp: ${new Date().toISOString()}</p>
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;background:#f8fafc;color:#0f172a;padding:24px;">
+    <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;">
+      <h2 style="color:#0f172a;margin:0 0 8px;font-size:18px;">MockMate AI Email Delivery Test</h2>
+      <p style="color:#475569;font-size:14px;line-height:1.6;margin:0 0 12px;">Your email configuration is working and delivering messages.</p>
+      <p style="font-size:12px;color:#94a3b8;margin:0;">Timestamp: ${new Date().toISOString()}</p>
+    </div>
   </div>`
 
   const result = await sendEmail(to, subject, text, html)
@@ -224,25 +226,51 @@ function otpEmailTemplate({ code, title, action, isReset }) {
     ? 'If you did not request a password reset, no action is needed. Your password remains unchanged.'
     : 'If you did not create a MockMate account, you can safely ignore this email.'
 
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
-  <body style="margin:0;padding:0;background:#0a0b12;color:#eceef5;font-family:Arial,Helvetica,sans-serif;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#0a0b12;padding:32px 16px;">
-      <tr><td align="center"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;">
-        <tr><td style="padding:0 8px 18px;color:#f5f4ff;font-size:22px;font-weight:700;">MockMate<span style="color:#9b7cff;">AI</span></td></tr>
-        <tr><td style="background:#151722;border:1px solid #2a2d3d;border-radius:18px;padding:36px 32px;">
-          <div style="color:#a99dff;font-size:11px;font-weight:700;letter-spacing:1.25px;margin-bottom:14px;">${eyebrow}</div>
-          <h1 style="margin:0 0 12px;color:#f6f5ff;font-size:28px;">${title}</h1>
-          <p style="margin:0;color:#aeb3c7;font-size:16px;line-height:1.6;">Use the secure code below to ${action}.</p>
-          <div style="margin:28px 0 20px;padding:18px 16px;background:linear-gradient(135deg,#2b2851,#201e40);border:1px solid #6458ca;border-radius:14px;text-align:center;">
-            <div style="margin-bottom:7px;color:#bbb5eb;font-size:11px;font-weight:700;letter-spacing:1.1px;">ONE-TIME CODE</div>
-            <div style="color:#fff;font-family:Consolas,'Courier New',monospace;font-size:34px;font-weight:700;letter-spacing:9px;">${code}</div>
-          </div>
-          <p style="margin:0;color:#c5c8d6;font-size:14px;line-height:1.6;"><strong style="color:#f3f2fa;">Expires in 10 minutes.</strong> Never share this code with anyone.</p>
-          <div style="margin-top:26px;padding-top:20px;border-top:1px solid #2a2d3d;color:#858ba2;font-size:13px;">${footer}</div>
-        </td></tr>
-        <tr><td style="padding:20px 8px 0;color:#72788d;font-size:12px;text-align:center;">This is an automated security email from MockMate AI.</td></tr>
-      </table></td></tr>
-    </table></body></html>`
+  return `<!doctype html>
+  <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      <title>${title}</title>
+    </head>
+    <body style="margin:0;padding:0;background:#f8fafc;color:#0f172a;font-family:Arial,Helvetica,sans-serif;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f8fafc;padding:32px 16px;">
+        <tr>
+          <td align="center">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:520px;">
+              <tr>
+                <td style="padding:0 4px 16px;font-size:20px;font-weight:700;color:#0f172a;">
+                  MockMate <span style="color:#2563eb;font-size:14px;">AI</span>
+                </td>
+              </tr>
+              <tr>
+                <td style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:32px 28px;">
+                  <div style="color:#2563eb;font-size:11px;font-weight:700;letter-spacing:0.8px;margin-bottom:10px;">${eyebrow}</div>
+                  <h1 style="margin:0 0 10px;color:#0f172a;font-size:24px;line-height:1.3;">${title}</h1>
+                  <p style="margin:0;color:#475569;font-size:15px;line-height:1.6;">Use the one-time code below to ${action}.</p>
+                  <div style="margin:24px 0;padding:18px 16px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;text-align:center;">
+                    <div style="margin-bottom:6px;color:#64748b;font-size:11px;font-weight:700;letter-spacing:0.8px;">ONE-TIME CODE</div>
+                    <div style="color:#0f172a;font-family:Consolas,'Courier New',monospace;font-size:32px;font-weight:700;letter-spacing:8px;">${code}</div>
+                  </div>
+                  <p style="margin:0;color:#475569;font-size:13px;line-height:1.6;">
+                    <strong style="color:#0f172a;">Expires in 10 minutes.</strong> Never share this code with anyone.
+                  </p>
+                  <div style="margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;color:#64748b;font-size:12px;line-height:1.5;">
+                    ${footer}
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:16px 4px 0;color:#94a3b8;font-size:12px;text-align:center;">
+                  Automated security email from MockMate AI.
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </body>
+  </html>`
 }
 
-module.exports = { sendEmail, sendOtpEmail, getEmailStatus, testEmailDelivery }
+module.exports = { sendOtpEmail, getEmailStatus, testEmailDelivery }

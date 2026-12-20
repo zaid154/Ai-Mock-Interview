@@ -1,7 +1,19 @@
 const jwt = require('jsonwebtoken')
 
-// Signing secret comes from .env; a dev default keeps things running locally.
-const secret = () => process.env.JWT_SECRET || 'dev-secret-change-me'
+const isProd = () =>
+  process.env.NODE_ENV === 'production' ||
+  process.env.RENDER === 'true' ||
+  Boolean(process.env.RENDER_SERVICE_ID)
+
+// In production, JWT_SECRET must come from the environment so tokens are never
+// signed with a predictable fallback secret.
+const secret = () => {
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET
+  if (isProd()) {
+    throw new Error('JWT_SECRET environment variable is required in production')
+  }
+  return 'local-dev-only-jwt-secret'
+}
 
 // Put the user id in `sub` and the tokenVersion in `tv` so requireAuth can both
 // identify the user and reject tokens issued before a password reset.
