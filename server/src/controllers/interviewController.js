@@ -84,14 +84,15 @@ async function startInterview(req, res) {
   const { role, difficulty, experience, mode = 'questions', category = 'General', timerMinutes = 0, questions: preGenerated } = req.body
   const count = isGuest ? Math.min(Number(req.body.count) || 5, 5) : (Number(req.body.count) || 5)
   const activeResume = isGuest ? null : await Resume.findOne({ user: req.userId, isActive: true })
-  const hasResume = Boolean(activeResume)
+  const resumeContext = isGuest ? (req.body.resumeContext || null) : (activeResume?.resumeContext || null)
+  const hasResume = Boolean(resumeContext)
   if (!hasResume && !role) return res.status(400).json({ error: 'Tell us the role you want to practise for' })
 
   let questions = isGuest ? null : preGenerated
   if (!Array.isArray(questions) || !questions.length) {
     if (mode === 'quiz') {
       try {
-        const quiz = await generateQuiz(role, difficulty, count, experience, activeResume?.resumeContext, category)
+        const quiz = await generateQuiz(role, difficulty, count, experience, resumeContext, category)
         questions = quiz.map((q) => ({ prompt: q.prompt, options: q.options, correctIndex: q.correctIndex, selectedIndex: null }))
       } catch (err) {
         return res.status(503).json({ error: 'Quiz mode needs a working Gemini API key. Add one in admin settings, or use Questions mode.' })
@@ -99,7 +100,7 @@ async function startInterview(req, res) {
     } else {
       try {
         const prompts = hasResume
-          ? await generateQuestions(role, difficulty, count, experience, activeResume.resumeContext, category)
+          ? await generateQuestions(role, difficulty, count, experience, resumeContext, category)
           : await getFastQuestions(role, difficulty, count, category)
         questions = prompts.map((prompt) => ({ prompt }))
       } catch {
@@ -284,15 +285,20 @@ async function deleteInterview(req, res) {
 }
 
 async function uploadResume(req, res) {
+  if (!req.userId && !(await guestModeEnabled())) {
+    return res.status(403).json({ error: 'Guest interviews are disabled. Please sign in to continue.' })
+  }
   if (!req.file) return res.status(400).json({ error: 'Please attach a PDF file' })
 
   const fileHash = crypto.createHash('sha256').update(req.file.buffer).digest('hex')
   const fileName = req.file.originalname || 'Resume.pdf'
 
-  const existing = await Resume.findOne({ user: req.userId, fileHash })
-  if (existing) {
-    await syncUserResume(req.userId, existing._id, existing.fileName, existing.rawText)
-    return res.json({ ok: true, cached: true, fileName: existing.fileName, resumeContext: existing.resumeContext, message: 'Resume already processed. Using saved resume context.' })
+  if (req.userId) {
+    const existing = await Resume.findOne({ user: req.userId, fileHash })
+    if (existing) {
+      await syncUserResume(req.userId, existing._id, existing.fileName, existing.rawText)
+      return res.json({ ok: true, cached: true, fileName: existing.fileName, resumeContext: existing.resumeContext, message: 'Resume already processed. Using saved resume context.' })
+    }
   }
 
   let text = ''
@@ -307,6 +313,10 @@ async function uploadResume(req, res) {
   if (!text) return res.status(400).json({ error: 'No readable text found in that PDF' })
 
   const resumeContext = await extractResumeContext(text)
+  if (!req.userId) {
+    return res.json({ ok: true, cached: false, fileName, resumeContext, message: 'Resume parsed for this guest session.' })
+  }
+
   const newResume = await Resume.create({ user: req.userId, fileName, fileHash, rawText: text, resumeContext, isActive: true })
   await syncUserResume(req.userId, newResume._id, fileName, text)
 

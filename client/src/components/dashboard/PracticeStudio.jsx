@@ -344,12 +344,8 @@ export default function PracticeStudio({
               </div>
             </div>
           </div>
-        </div>        <div className="px-5 sm:px-6 py-3.5 bg-slate-50/70 border-t border-slate-200/80 rounded-b-xl flex flex-col sm:flex-row items-center justify-between gap-3">          <div className="w-full sm:w-auto">
-            {isGuest ? (
-              <span className="text-xs text-slate-500">
-                Guest mode (up to 5 questions) &mdash; sign in to save history or upload a resume PDF.
-              </span>
-            ) : resumeFileName ? (
+        </div>        <div className="px-5 sm:px-6 py-3.5 bg-slate-50/70 border-t border-slate-200/80 rounded-b-xl flex flex-col sm:flex-row items-center justify-between gap-3">          <div className="w-full sm:w-auto flex flex-wrap items-center gap-3">
+            {resumeFileName ? (
               <div className="inline-flex items-center gap-2 text-xs bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-lg border border-emerald-200">
                 <FileCheck size={14} className="text-emerald-600 shrink-0" />
                 <span className="font-medium truncate max-w-[200px]">{resumeFileName}</span>
@@ -373,6 +369,11 @@ export default function PracticeStudio({
                 <Upload size={13} className="text-slate-400" />
                 <span>Attach Resume (Optional PDF)</span>
               </label>
+            )}
+            {isGuest && (
+              <span className="text-xs text-slate-500">
+                Guest mode (up to 5 Qs) &mdash; sign in to save history.
+              </span>
             )}
           </div>          <button
             type="submit"

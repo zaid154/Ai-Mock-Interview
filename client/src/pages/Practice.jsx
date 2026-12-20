@@ -96,6 +96,7 @@ export default function Practice() {
   const [difficulty, setDifficulty] = useState('Intermediate')
   const [timerMinutes, setTimerMinutes] = useState('0')
   const [resumeFileName, setResumeFileName] = useState(user?.resumeFileName || '')
+  const [guestResumeContext, setGuestResumeContext] = useState(null)
   const [busy, setBusy] = useState(false)
   const cancelRef = useRef(false)
 
@@ -166,7 +167,9 @@ export default function Practice() {
       })
       const finalFileName = data.fileName || file.name
       setResumeFileName(finalFileName)
-      if (typeof setUser === 'function') {
+      if (!user) {
+        setGuestResumeContext(data.resumeContext || null)
+      } else if (typeof setUser === 'function') {
         setUser((prev) => (prev ? { ...prev, resumeFileName: finalFileName, hasResume: true } : prev))
       }
       toast.success('Resume attached for tailoring', { id: loadingToast })
@@ -178,6 +181,11 @@ export default function Practice() {
   }
 
   async function handleRemoveResume() {
+    if (!user) {
+      setResumeFileName('')
+      setGuestResumeContext(null)
+      return toast.success('Resume removed')
+    }
     try {
       await api.delete('/interviews/resume/active')
       setResumeFileName('')
@@ -216,6 +224,7 @@ export default function Practice() {
         count: targetCount,
         timerMinutes: targetTimer,
         mode: 'questions',
+        ...(!user && guestResumeContext ? { resumeContext: guestResumeContext } : {}),
       })
 
       if (cancelRef.current) return

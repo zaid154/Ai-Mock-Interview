@@ -42,6 +42,33 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 },
 })
 
+const resumeContextSchema = z.object({
+  name: z.string().max(120).optional(),
+  summary: z.string().max(1000).optional(),
+  skills: z.array(z.string().max(80)).max(30).optional(),
+  projects: z
+    .array(
+      z.object({
+        name: z.string().max(120).optional(),
+        technologies: z.array(z.string().max(60)).max(15).optional(),
+        description: z.string().max(500).optional(),
+      })
+    )
+    .max(10)
+    .optional(),
+  experience: z
+    .array(
+      z.object({
+        role: z.string().max(120).optional(),
+        company: z.string().max(120).optional(),
+        duration: z.string().max(80).optional(),
+        summary: z.string().max(400).optional(),
+      })
+    )
+    .max(10)
+    .optional(),
+})
+
 const startSchema = z.object({
   // Form fields are only required when the user has no saved resume.
   role: z.string().trim().max(120).default(''),
@@ -52,6 +79,7 @@ const startSchema = z.object({
   timerMinutes: z.coerce.number().int().min(0).max(120).default(0),
   count: z.coerce.number().int().min(1).max(MAX_QUESTIONS_PER_SESSION).default(5),
   questions: z.array(z.any()).max(MAX_QUESTIONS_PER_SESSION).optional(),
+  resumeContext: resumeContextSchema.optional(),
 })
 
 const answerValueSchema = z.union([
@@ -91,7 +119,7 @@ router.post('/', optionalAuth, guestStartLimiter, validate(startSchema), wrap(in
 router.get('/', requireAuth, wrap(interview.listInterviews))
 router.get('/resume/active', requireAuth, wrap(interview.getActiveResume))
 router.delete('/resume/active', requireAuth, wrap(interview.removeActiveResume))
-router.post('/resume', requireAuth, upload.single('resume'), wrap(interview.uploadResume))
+router.post('/resume', optionalAuth, guestStartLimiter, upload.single('resume'), wrap(interview.uploadResume))
 router.get('/:id', optionalAuth, wrap(interview.getInterview))
 router.post('/:id/probe', optionalAuth, aiLimiter, validate(probeSchema), wrap(interview.probeFollowUp))
 router.post('/:id/submit', optionalAuth, aiLimiter, validate(submitSchema), wrap(interview.submitInterview))
