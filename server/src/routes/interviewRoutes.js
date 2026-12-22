@@ -34,12 +34,12 @@ const guestStartLimiter = makeLimiter({
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } })
 
 const resumeContextSchema = z.object({
-  name: z.string().max(120).optional(),
-  summary: z.string().max(1000).optional(),
-  skills: z.array(z.string().max(80)).max(30).optional(),
-  projects: z.array(z.object({ name: z.string().max(120).optional(), technologies: z.array(z.string().max(60)).max(15).optional(), description: z.string().max(500).optional() })).max(10).optional(),
-  experience: z.array(z.object({ role: z.string().max(120).optional(), company: z.string().max(120).optional(), duration: z.string().max(80).optional(), summary: z.string().max(400).optional() })).max(10).optional(),
-})
+  name: z.string().max(160).optional(),
+  summary: z.string().max(3000).optional(),
+  skills: z.array(z.string().max(100)).max(100).optional(),
+  projects: z.array(z.object({ name: z.string().max(200).optional(), technologies: z.array(z.string().max(80)).max(30).optional(), description: z.string().max(1000).optional() })).max(20).optional(),
+  experience: z.array(z.object({ role: z.string().max(160).optional(), company: z.string().max(160).optional(), duration: z.string().max(120).optional(), summary: z.string().max(800).optional() })).max(20).optional(),
+}).passthrough()
 
 const startSchema = z.object({
   role: z.string().trim().max(120).default(''),
