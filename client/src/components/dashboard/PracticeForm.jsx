@@ -2,12 +2,12 @@ import { useState, useRef, useEffect } from 'react'
 import { Briefcase, Upload, FileCheck, X, ArrowRight, ChevronDown, ChevronUp, Loader2 } from 'lucide-react'
 
 const ROLES = [
-  { short: 'Frontend', full: 'Frontend Engineer' },
-  { short: 'Backend', full: 'Backend Developer' },
-  { short: 'Fullstack', full: 'Fullstack Developer' },
-  { short: 'System Design', full: 'System Design Architect' },
-  { short: 'DevOps', full: 'DevOps & Cloud Engineer' },
-  { short: 'Data Analyst', full: 'Data Analyst' },
+  { short: 'Frontend', full: 'Frontend Engineer', topic: 'React & Modern Web Architecture' },
+  { short: 'Backend', full: 'Backend Developer', topic: 'Node.js, Express & Microservices' },
+  { short: 'Fullstack', full: 'Fullstack Developer', topic: 'MERN Architecture & Performance' },
+  { short: 'System Design', full: 'System Design Architect', topic: 'System Design, Scalability & Caching' },
+  { short: 'DevOps', full: 'DevOps & Cloud Engineer', topic: 'Cloud Infrastructure, CI/CD & DevOps' },
+  { short: 'Data Analyst', full: 'Data Analyst', topic: 'SQL, Data Analysis & Business Intelligence' },
 ]
 
 const TOPICS = [
@@ -122,7 +122,13 @@ export default function PracticeForm({
                 {ROLES.map((r) => {
                   const on = role.toLowerCase().includes(r.short.toLowerCase()) || role.toLowerCase().includes(r.full.toLowerCase())
                   return (
-                    <button key={r.short} type="button" onClick={() => setRole(r.full)} className={chipCls(on)} title={r.full}>
+                    <button
+                      key={r.short}
+                      type="button"
+                      onClick={() => { setRole(r.full); if (topic !== 'Custom Topic') setTopic(r.topic) }}
+                      className={chipCls(on)}
+                      title={r.full}
+                    >
                       {r.short}
                     </button>
                   )

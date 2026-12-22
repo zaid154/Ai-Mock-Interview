@@ -35,7 +35,7 @@ export default function ScoreChart({ scores, questions = [] }) {
             labelStyle={{ color: '#0f172a', fontWeight: 700 }}
             formatter={(value) => [`${value} / ${maxY}`, 'Score']}
           />
-          <Bar dataKey="score" radius={[6, 6, 0, 0]} maxBarSize={36} minPointSize={8}>
+          <Bar dataKey="score" radius={[6, 6, 0, 0]} maxBarSize={36} minPointSize={8} isAnimationActive={false}>
             {data.map((d, i) => (
               <Cell key={i} fill={colorFor(d.score)} />
             ))}
