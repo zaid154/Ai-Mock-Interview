@@ -18,7 +18,7 @@ MockMate AI helps developers practice technical interviews across Frontend, Back
 - **Resume-Tailored Practice:** Optional PDF resume upload extracts candidate tech skills to formulate targeted technical scenarios.
 - **Curated Question Bookmarks:** Save tough technical questions with ideal answers for quick revision before real interviews.
 - **Role-Based Admin Console:** Dedicated `/admin` console for overview metrics, user management (details modal, verify, force sign-out, block/unblock, role changes, delete), fallback question bank management, Gemini API key health checks, email delivery diagnostics, and the Guest Interview Mode toggle.
-- **Guest Interview Mode:** Optional sign-in-free practice (admin-toggleable via `allowGuestInterviews`), capped at 5 questions with no resume upload, isolated via `X-Guest-Token`, and auto-deleted after 24 hours by a MongoDB TTL index.
+- **Guest Interview Mode:** Optional sign-in-free practice (admin-toggleable via `allowGuestInterviews`), capped at 5 questions, supports optional session-scoped PDF resume upload, isolated via `X-Guest-Token`, and auto-deleted after 24 hours by a MongoDB TTL index.
 - **AI Safety & Input Hardening:** Character caps (3,000 chars per answer), Zod validation, per-user AI rate limiting, prompt-injection isolation (`systemInstruction` + nonce XML boundaries), and gibberish short-circuiting.
 - **Clean White & Royal Blue Interface:** Responsive, lightweight Tailwind CSS interface.
 
@@ -51,18 +51,18 @@ Ai-Mock-Interview/
 │   ├── public/                 # Static assets (logo.png, favicon.png, auth hero images)
 │   ├── src/
 │   │   ├── components/         # Reusable UI & domain components
-│   │   │   ├── admin/          # Admin tabs (Overview, Users, Question Bank, Settings, User Details Modal)
-│   │   │   ├── bookmarks/      # Bookmark question card components
-│   │   │   ├── dashboard/      # Studio launchpad & performance hub
-│   │   │   ├── interview/      # Active question workbench & timer HUD
-│   │   │   ├── profile/        # Candidate profile & security forms
+│   │   │   ├── admin/          # Admin tabs (OverviewTab, UsersTab, QuestionsTab, SettingsTab, UserModal)
+│   │   │   ├── bookmarks/      # Bookmark question card (BookmarkCard)
+│   │   │   ├── dashboard/      # DashboardStats & PracticeForm
+│   │   │   ├── interview/      # InterviewHeader & AnswerEditor
+│   │   │   ├── profile/        # ProfileOverview, ProfileEdit, ProfileSecurity
 │   │   │   ├── AdminRoute.jsx  # Role guard for /admin routes
 │   │   │   └── ProtectedRoute.jsx
 │   │   ├── context/            # AuthContext (user session, login, logout, OTP completion)
 │   │   ├── lib/                # Client utilities (api.js, text.js)
 │   │   ├── pages/              # Landing, Login, Register, OtpVerify, ForgotPassword, Dashboard, Practice, Interview, Results, Bookmarks, Profile, Admin
 │   │   ├── App.jsx             # Routing switch
-│   │   ├── index.css           # Minimal base styles & formatted code block styles
+│   │   ├── index.css           # Base styles, shared @layer components (.card, .input, .btn-*), and code block styles
 │   │   └── main.jsx            # Application mount entry point
 │   ├── index.html              # Vite HTML template
 │   ├── package.json            # Frontend scripts & dependencies
@@ -76,7 +76,7 @@ Ai-Mock-Interview/
 │   │   ├── models/             # Mongoose schemas (User, Interview, Question, Bookmark, Resume, Setting)
 │   │   ├── routes/             # Express routes (auth, interviews, bookmarks, admin)
 │   │   ├── services/           # Gemini AI integration & email delivery service
-│   │   ├── utils/              # AI security, token, OTP, settings, and text utilities
+│   │   ├── utils/              # AI security, authHelpers (OTP/password), settings, text, and token helpers
 │   │   ├── app.js              # Express app setup & route mounting
 │   │   ├── server.js           # Server entry point & HTTP listener
 │   │   └── seed.js             # Database seeder (questions + env-configured admin)
