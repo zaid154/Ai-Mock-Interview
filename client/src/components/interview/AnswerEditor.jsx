@@ -79,17 +79,17 @@ export default function AnswerEditor({
 
   const depth =
     wordCount < 30
-      ? { label: 'Add more depth', cls: 'bg-amber-50 text-amber-700 border border-amber-200/60' }
+      ? { label: 'Add more depth', cls: 'bg-amber-50 text-amber-700 border border-amber-200' }
       : wordCount < 120
-      ? { label: 'Good depth', cls: 'bg-blue-50 text-blue-700 border border-blue-200/60' }
-      : { label: 'Thorough response', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200/60' }
+      ? { label: 'Good depth', cls: 'bg-blue-50 text-blue-700 border border-blue-200' }
+      : { label: 'Thorough response', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200' }
 
   const probeText = followUpPrompt || question.followUpPrompt
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start w-full">
       <div className="col-span-1 lg:col-span-5 space-y-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 flex flex-col gap-4">
+        <div className="card p-5 sm:p-6 flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-blue-600" />
@@ -142,7 +142,7 @@ export default function AnswerEditor({
         </div>
       </div>
 
-      <div className="col-span-1 lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 sm:p-6 flex flex-col gap-4">
+      <div className="col-span-1 lg:col-span-7 card p-5 sm:p-6 flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3 border-b border-slate-100">
           <div className="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 self-start">
             {[

@@ -20,7 +20,7 @@ export default function OverviewTab({ onNavigateTab, refreshKey = 0 }) {
   }, [refreshKey])
 
   if (loading && !data) {
-    return <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-xs text-slate-400 font-mono">Loading platform overview...</div>
+    return <div className="card p-10 text-center text-xs text-slate-400 font-mono">Loading platform overview...</div>
   }
 
   const stats = data?.stats || {}
@@ -46,7 +46,7 @@ export default function OverviewTab({ onNavigateTab, refreshKey = 0 }) {
         {cards.map((c) => {
           const Icon = c.icon
           return (
-            <div key={c.label} className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+            <div key={c.label} className="card p-4 sm:p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="text-xs font-medium text-slate-500">{c.label}</span>
                 <div className={`w-8 h-8 rounded-lg border flex items-center justify-center ${c.cls}`}><Icon size={16} /></div>
@@ -59,7 +59,7 @@ export default function OverviewTab({ onNavigateTab, refreshKey = 0 }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <section className="bg-white rounded-xl border border-slate-200 p-5">
+        <section className="card p-5">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <h2 className="text-sm font-bold text-slate-900 m-0">Recent Users</h2>
             <button type="button" onClick={() => onNavigateTab('users')} className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">Manage all &rarr;</button>
@@ -84,7 +84,7 @@ export default function OverviewTab({ onNavigateTab, refreshKey = 0 }) {
           )}
         </section>
 
-        <section className="bg-white rounded-xl border border-slate-200 p-5">
+        <section className="card p-5">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <h2 className="text-sm font-bold text-slate-900 m-0">Recent Sessions</h2>
             <span className="text-[11px] text-slate-400">Latest 5</span>

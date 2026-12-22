@@ -6,7 +6,7 @@ export default function BookmarkCard({ bookmark: b, onDelete }) {
   const answer = b.modelAnswer || b.answer
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5 hover:border-slate-300 transition flex flex-col gap-3">
+    <div className="card p-5 hover:border-slate-300 transition flex flex-col gap-3">
       {/* Top Meta Bar */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 flex-wrap">

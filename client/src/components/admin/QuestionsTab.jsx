@@ -66,7 +66,7 @@ export default function QuestionsTab({ refreshKey = 0 }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="bg-white rounded-xl border border-slate-200 p-5">
+      <section className="card p-5">
         <h2 className="text-sm font-bold text-slate-900 mb-3">Add Fallback Question</h2>
         <form onSubmit={addQuestion} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -95,7 +95,7 @@ export default function QuestionsTab({ refreshKey = 0 }) {
         </form>
       </section>
 
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <section className="card overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="text-sm font-bold text-slate-900 m-0">Saved Questions ({questions.length})</h2>
           <div className="flex flex-wrap items-center gap-2">

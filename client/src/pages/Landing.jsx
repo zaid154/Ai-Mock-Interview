@@ -156,11 +156,11 @@ export default function Landing() {
             })}
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-7">
+          <div className="card p-6 sm:p-7">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/60">
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
                     {track.role}
                   </span>
                   <span className="text-xs text-slate-500">{track.topic}</span>

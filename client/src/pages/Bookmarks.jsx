@@ -86,7 +86,7 @@ export default function Bookmarks() {
           </Link>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-8 text-center text-xs text-slate-500">
+        <div className="card p-8 text-center text-xs text-slate-500">
           No questions match &ldquo;{search}&rdquo;. Try another search term.
         </div>
       ) : (

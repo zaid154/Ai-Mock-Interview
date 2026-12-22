@@ -44,7 +44,7 @@ export default function DashboardStats({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 card p-5 sm:p-6">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100">Candidate Workspace</span>
@@ -72,7 +72,7 @@ export default function DashboardStats({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+        <div className="card p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="text-xs font-medium text-slate-500">Completed Sessions</span>
@@ -89,12 +89,12 @@ export default function DashboardStats({
               <span className="font-semibold text-slate-700">{rate}%</span>
             </div>
             <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-              <div className="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style={{ width: `${rate}%` }} />
+              <div className="bg-blue-600 h-1.5 rounded-full transition duration-500" style={{ width: `${rate}%` }} />
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+        <div className="card p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="text-xs font-medium text-slate-500">Aggregate Score</span>
@@ -102,7 +102,7 @@ export default function DashboardStats({
             </div>
             <div className="flex items-baseline gap-2 mb-1">
               <span className={`text-2xl font-bold font-mono ${avgScore >= 75 ? 'text-emerald-600' : 'text-blue-600'}`}>{avgScore}%</span>
-              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${avgScore >= 85 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60' : 'bg-blue-50 text-blue-700 border border-blue-200/60'}`}>{badge}</span>
+              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${avgScore >= 85 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}`}>{badge}</span>
             </div>
           </div>
           <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center gap-1.5">
@@ -111,7 +111,7 @@ export default function DashboardStats({
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+        <div className="card p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="text-xs font-medium text-slate-500">Scenarios Evaluated</span>
@@ -128,7 +128,7 @@ export default function DashboardStats({
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+        <div className="card p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="text-xs font-medium text-slate-500">Active Discipline</span>
@@ -144,7 +144,7 @@ export default function DashboardStats({
       </div>
 
       {rubricBars.length > 0 && (
-        <div className="bg-white rounded-xl border border-slate-200 p-5">
+        <div className="card p-5">
           <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-100 flex-wrap">
             <div>
               <h2 className="text-sm font-bold text-slate-900">Score Breakdown by Category</h2>
@@ -171,7 +171,7 @@ export default function DashboardStats({
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
+      <div className="card p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
           <div>
             <h2 className="text-base font-bold text-slate-900">Practice Session History</h2>
@@ -236,7 +236,7 @@ export default function DashboardStats({
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${done ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60' : 'bg-blue-50 text-blue-700 border border-blue-200/60'}`}>
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${done ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}`}>
                         {done ? 'Completed' : 'In Progress'}
                       </span>
                       <span className="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded capitalize">{s.difficulty || 'Medium'}</span>

@@ -109,7 +109,7 @@ export default function SettingsTab({ refreshKey = 0 }) {
   }
 
   if (loading) {
-    return <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-xs text-slate-400 font-mono">Loading settings...</div>
+    return <div className="card p-10 text-center text-xs text-slate-400 font-mono">Loading settings...</div>
   }
 
   const toggles = [
@@ -137,7 +137,7 @@ export default function SettingsTab({ refreshKey = 0 }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100">
+      <section className="card divide-y divide-slate-100">
         {toggles.map((t) => (
           <div key={t.title} className="p-5 flex items-center justify-between gap-4">
             <div>
@@ -158,7 +158,7 @@ export default function SettingsTab({ refreshKey = 0 }) {
         ))}
       </section>
 
-      <section className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+      <section className="card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5 mb-0.5">
@@ -227,7 +227,7 @@ export default function SettingsTab({ refreshKey = 0 }) {
         </form>
       </section>
 
-      <section className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+      <section className="card p-5 space-y-4">
         <div className="pb-3 border-b border-slate-100">
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5 mb-0.5">
             <Mail size={15} className="text-blue-600" />

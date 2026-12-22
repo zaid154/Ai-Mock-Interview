@@ -194,7 +194,7 @@ export default function UsersTab({ refreshKey = 0 }) {
 
   return (
     <>
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <section className="card overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-bold text-slate-900 m-0">Users ({users.length})</h2>
@@ -308,7 +308,7 @@ export default function UsersTab({ refreshKey = 0 }) {
         createPortal(
           <>
             <div className="fixed inset-0 z-40" onMouseDown={() => setOpenMenu(null)} />
-            <div role="menu" style={{ top: openMenu.top, left: openMenu.left }} className="fixed z-50 w-52 bg-white rounded-xl border border-slate-200 shadow-md py-1.5 text-xs">
+            <div role="menu" style={{ top: openMenu.top, left: openMenu.left }} className="fixed z-50 w-52 card shadow-md py-1.5 text-xs">
               {menuItem('View Details', Eye, () => viewDetails(menuUser))}
               {menuItem(
                 menuUser.isVerified ? 'Mark Unverified' : 'Mark Verified',

@@ -9,7 +9,7 @@ export default function InterviewHeader({
   const role = interview.role && interview.role !== 'Resume-based Interview' ? interview.role : 'Fullstack Developer'
 
   return (
-    <header className="bg-white rounded-xl border border-slate-200 p-3 sm:px-4 sm:py-2.5 mb-5">
+    <header className="card p-3 sm:px-4 sm:py-2.5 mb-5">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
           <Link to="/practice" className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-700 text-xs font-medium mr-0.5 transition">

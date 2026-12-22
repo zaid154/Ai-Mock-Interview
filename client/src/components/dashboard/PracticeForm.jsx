@@ -77,7 +77,7 @@ export default function PracticeForm({
   }, [open])
 
   return (
-    <div className="relative bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div className="relative card overflow-hidden">
       {busy && (
         <div className="absolute inset-0 z-30 bg-white/95 flex flex-col items-center justify-center p-6 text-center">
           <Loader2 size={28} className="text-blue-600 animate-spin mb-3" />
@@ -163,7 +163,7 @@ export default function PracticeForm({
                   {open ? <ChevronUp size={15} className="text-slate-500 shrink-0" /> : <ChevronDown size={15} className="text-slate-400 shrink-0" />}
                 </button>
                 {open && (
-                  <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-white rounded-xl border border-slate-200 shadow-md overflow-hidden max-h-56 overflow-y-auto">
+                  <div className="absolute left-0 right-0 top-full mt-1 z-50 card shadow-md overflow-hidden max-h-56 overflow-y-auto">
                     {TOPICS.map((t) => (
                       <button
                         key={t}

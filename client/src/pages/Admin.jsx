@@ -19,7 +19,7 @@ export default function Admin() {
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1 flex flex-col w-full gap-5">
       {/* Page Header & Tabs */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="card overflow-hidden">
         <div className="px-5 pt-5 pb-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/70 px-2 py-0.5 rounded-md mb-1.5">

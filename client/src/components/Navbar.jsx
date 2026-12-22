@@ -39,7 +39,7 @@ export default function Navbar() {
               <img src="/logo.png" alt="MockMate AI" className="w-full h-full object-contain" />
             </div>
             <span className="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-1.5">
-              MockMate <span className="text-blue-600 font-extrabold text-[10px] px-1.5 py-0.5 bg-blue-50 border border-blue-200/60 rounded leading-none">AI</span>
+              MockMate <span className="text-blue-600 font-extrabold text-[10px] px-1.5 py-0.5 bg-blue-50 border border-blue-200 rounded leading-none">AI</span>
             </span>
           </Link>
 

@@ -20,7 +20,7 @@ export default function ProfileSecurity({
   const strength = getPasswordStrength(newPassword)
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8">
+    <div className="card p-6 sm:p-8">
       <div className="mb-6 pb-4 border-b border-slate-100">
         <h2 className="text-base font-bold text-slate-900 mb-1">
           Password &amp; Security
@@ -64,7 +64,7 @@ export default function ProfileSecurity({
             <div className="mt-2 flex items-center gap-2">
               <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                 <div
-                  className={`h-full ${strength.color} transition-all duration-300`}
+                  className={`h-full ${strength.color} transition duration-300`}
                   style={{ width: `${strength.score}%` }}
                 />
               </div>
