@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { LayoutDashboard, Users, BookOpen, Settings, ShieldCheck, RefreshCw } from 'lucide-react'
-import AdminOverviewTab from '../components/admin/AdminOverviewTab'
-import AdminUsersTab from '../components/admin/AdminUsersTab'
-import AdminQuestionsTab from '../components/admin/AdminQuestionsTab'
-import AdminSettingsTab from '../components/admin/AdminSettingsTab'
+import OverviewTab from '../components/admin/OverviewTab'
+import UsersTab from '../components/admin/UsersTab'
+import QuestionsTab from '../components/admin/QuestionsTab'
+import SettingsTab from '../components/admin/SettingsTab'
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -19,14 +19,14 @@ export default function Admin() {
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1 flex flex-col w-full gap-5">
       {/* Page Header & Tabs */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 pt-5 pb-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/70 px-2 py-0.5 rounded-md mb-1.5">
               <ShieldCheck size={12} />
               <span>Admin Console</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mb-0.5">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mb-0.5">
               Platform Management
             </h1>
             <p className="text-xs text-slate-500 m-0">
@@ -76,11 +76,11 @@ export default function Admin() {
 
       {/* Active Tab Content */}
       {activeTab === 'overview' && (
-        <AdminOverviewTab onNavigateTab={setActiveTab} refreshKey={refreshKey} />
+        <OverviewTab onNavigateTab={setActiveTab} refreshKey={refreshKey} />
       )}
-      {activeTab === 'users' && <AdminUsersTab refreshKey={refreshKey} />}
-      {activeTab === 'questions' && <AdminQuestionsTab refreshKey={refreshKey} />}
-      {activeTab === 'settings' && <AdminSettingsTab refreshKey={refreshKey} />}
+      {activeTab === 'users' && <UsersTab refreshKey={refreshKey} />}
+      {activeTab === 'questions' && <QuestionsTab refreshKey={refreshKey} />}
+      {activeTab === 'settings' && <SettingsTab refreshKey={refreshKey} />}
     </main>
   )
 }

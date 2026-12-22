@@ -1,5 +1,5 @@
 const Bookmark = require('../models/bookmarkModel')
-const { normalizePrompt, escapeRegex } = require('../utils/textUtils')async function listBookmarks(req, res) {
+const { normalizePrompt, escapeRegex } = require('../utils/text')async function listBookmarks(req, res) {
   const bookmarks = await Bookmark.find({ user: req.userId }).sort({ createdAt: -1 }).lean()
   res.json({ bookmarks })
 }async function addBookmark(req, res) {

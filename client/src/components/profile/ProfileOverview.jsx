@@ -2,7 +2,7 @@ import { BarChart3, CheckCircle2, Target, TrendingUp, Edit3 } from 'lucide-react
 
 function StatTile({ icon: Icon, label, value, colorClass }) {
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between">
+    <div className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col justify-between">
       <div className="flex items-center justify-between gap-2 mb-2">
         <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{label}</span>
         <div className="w-7 h-7 rounded-lg bg-slate-50 flex items-center justify-center text-slate-500">
@@ -28,7 +28,7 @@ export default function ProfileOverview({ stats, bio, onEditBio }) {
       </div>
 
       {/* About Panel */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+      <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-base font-bold text-slate-900">
             About &amp; Target Roles

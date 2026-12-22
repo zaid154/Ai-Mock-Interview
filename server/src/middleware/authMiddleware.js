@@ -1,6 +1,6 @@
-const { verifyToken } = require('../utils/tokenUtils')
+const { verifyToken } = require('../utils/token')
 const User = require('../models/userModel')
-const { getSetting } = require('../utils/settingsUtils')
+const { getSetting } = require('../utils/settings')
 
 async function requireAuth(req, res, next) {
   const header = req.headers.authorization

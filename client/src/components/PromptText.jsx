@@ -54,7 +54,7 @@ function renderInline(text) {
   })
 }
 
-export default function FormattedPrompt({ text, className = '' }) {
+export default function PromptText({ text, className = '' }) {
   const [copiedIdx, setCopiedIdx] = useState(null)
   const blocks = useMemo(() => parsePromptBlocks(text), [text])
 

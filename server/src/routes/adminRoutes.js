@@ -6,8 +6,6 @@ const { wrap } = require('../utils/asyncHandler')
 const admin = require('../controllers/adminController')
 
 const router = Router()
-
-// Every admin route requires a logged-in user with role === 'admin'.
 router.use(requireAuth, requireAdmin)
 
 const roleSchema = z.object({

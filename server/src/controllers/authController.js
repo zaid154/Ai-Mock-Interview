@@ -1,9 +1,18 @@
 const bcrypt = require('bcryptjs')
 const User = require('../models/userModel')
-const { signToken, signRegistrationToken, verifyRegistrationToken } = require('../utils/tokenUtils')
-const { isOtpValid, OTP_RESEND_COOLDOWN_SECONDS, OTP_MAX_ATTEMPTS } = require('../utils/otpUtils')
-const { getSetting } = require('../utils/settingsUtils')
-const { isProd, cookieOptions, emailVerified, publicUser, clearOtp, issueOtp } = require('../utils/authHelpers')
+const { signToken, signRegistrationToken, verifyRegistrationToken } = require('../utils/token')
+const { getSetting } = require('../utils/settings')
+const {
+  isProd,
+  cookieOptions,
+  emailVerified,
+  publicUser,
+  clearOtp,
+  issueOtp,
+  isOtpValid,
+  OTP_RESEND_COOLDOWN_SECONDS,
+  OTP_MAX_ATTEMPTS,
+} = require('../utils/authHelpers')
 
 function sendAuthResponse(res, user, extra = {}, status = 200) {
   const token = signToken(user.id, user.tokenVersion)

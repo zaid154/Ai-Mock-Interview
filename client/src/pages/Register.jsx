@@ -42,7 +42,7 @@ export default function Register() {
             </span>
           </Link>          <div className="relative z-10 space-y-2">
             <div>
-              <h3 className="text-sm font-semibold text-white tracking-tight drop-shadow-sm">
+              <h3 className="text-sm font-semibold text-white drop-shadow-sm">
                 Start your mock interview journey.
               </h3>
               <p className="text-[11px] text-slate-300 mt-0.5 leading-relaxed drop-shadow-sm">

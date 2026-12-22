@@ -17,60 +17,31 @@ const interview = require('../controllers/interviewController')
 const router = Router()
 const isDev = process.env.NODE_ENV === 'development' || !process.env.NODE_ENV
 
-// Dedicated limiter for AI-backed endpoints to prevent token/cost abuse.
-const aiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
+const makeLimiter = (opts) => rateLimit({ windowMs: 15 * 60 * 1000, standardHeaders: true, legacyHeaders: false, ...opts })
+
+const aiLimiter = makeLimiter({
   max: isDev ? 60 : 20,
   keyGenerator: (req) => (req.userId ? `user:${req.userId}` : req.ip),
   message: { error: 'Too many AI requests. Please wait a few minutes and try again.' },
-  standardHeaders: true,
-  legacyHeaders: false,
 })
 
-const guestStartLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
+const guestStartLimiter = makeLimiter({
   max: isDev ? 30 : 5,
   skip: (req) => Boolean(req.userId),
   message: { error: 'Guest session limit reached. Sign in to start more interviews.' },
-  standardHeaders: true,
-  legacyHeaders: false,
 })
 
-// Resume upload: keep the PDF in memory (no disk) and cap it at 5 MB.
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
-})
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } })
 
 const resumeContextSchema = z.object({
   name: z.string().max(120).optional(),
   summary: z.string().max(1000).optional(),
   skills: z.array(z.string().max(80)).max(30).optional(),
-  projects: z
-    .array(
-      z.object({
-        name: z.string().max(120).optional(),
-        technologies: z.array(z.string().max(60)).max(15).optional(),
-        description: z.string().max(500).optional(),
-      })
-    )
-    .max(10)
-    .optional(),
-  experience: z
-    .array(
-      z.object({
-        role: z.string().max(120).optional(),
-        company: z.string().max(120).optional(),
-        duration: z.string().max(80).optional(),
-        summary: z.string().max(400).optional(),
-      })
-    )
-    .max(10)
-    .optional(),
+  projects: z.array(z.object({ name: z.string().max(120).optional(), technologies: z.array(z.string().max(60)).max(15).optional(), description: z.string().max(500).optional() })).max(10).optional(),
+  experience: z.array(z.object({ role: z.string().max(120).optional(), company: z.string().max(120).optional(), duration: z.string().max(80).optional(), summary: z.string().max(400).optional() })).max(10).optional(),
 })
 
 const startSchema = z.object({
-  // Form fields are only required when the user has no saved resume.
   role: z.string().trim().max(120).default(''),
   category: z.string().trim().max(80).default('General'),
   experience: z.string().min(1).max(60).default('Fresher'),
@@ -82,32 +53,26 @@ const startSchema = z.object({
   resumeContext: resumeContextSchema.optional(),
 })
 
-const answerValueSchema = z.union([
-  z.string().max(MAX_ANSWER_CHARS, `Each answer must be at most ${MAX_ANSWER_CHARS} characters`),
-  z.number(),
-])
-
-// answers can be strings/numbers (legacy/quiz) or structured objects from the workbench.
-const answerEntrySchema = z.union([
-  answerValueSchema,
-  z.object({
-    answer: answerValueSchema.optional().default(''),
-    notes: z.string().max(MAX_NOTE_CHARS, `Notes must be at most ${MAX_NOTE_CHARS} characters`).optional().default(''),
-    followUpPrompt: z.string().max(MAX_FOLLOWUP_CHARS).optional().default(''),
-  }),
-])
+const answerVal = z.union([z.string().max(MAX_ANSWER_CHARS, `Each answer must be at most ${MAX_ANSWER_CHARS} characters`), z.number()])
 
 const submitSchema = z.object({
   answers: z
-    .array(answerEntrySchema)
+    .array(z.union([
+      answerVal,
+      z.object({
+        answer: answerVal.optional().default(''),
+        notes: z.string().max(MAX_NOTE_CHARS, `Notes must be at most ${MAX_NOTE_CHARS} characters`).optional().default(''),
+        followUpPrompt: z.string().max(MAX_FOLLOWUP_CHARS).optional().default(''),
+      }),
+    ]))
     .min(1, 'Answers are required')
     .max(MAX_QUESTIONS_PER_SESSION, `At most ${MAX_QUESTIONS_PER_SESSION} answers are allowed`),
 })
 
 const probeSchema = z.object({
   questionIndex: z.coerce.number().int().min(0).max(MAX_QUESTIONS_PER_SESSION - 1),
-  answer: z.string().max(MAX_ANSWER_CHARS, `Answer must be at most ${MAX_ANSWER_CHARS} characters`).optional().default(''),
-  candidateAnswer: z.string().max(MAX_ANSWER_CHARS, `Answer must be at most ${MAX_ANSWER_CHARS} characters`).optional().default(''),
+  answer: z.string().max(MAX_ANSWER_CHARS).optional().default(''),
+  candidateAnswer: z.string().max(MAX_ANSWER_CHARS).optional().default(''),
 })
 
 const notesSchema = z.object({

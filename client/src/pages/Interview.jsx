@@ -4,8 +4,8 @@ import toast from 'react-hot-toast'
 import api, { apiError } from '../lib/api'
 import { normalizePrompt } from '../lib/text'
 import { useAuth } from '../context/AuthContext'
-import InterviewHUD from '../components/interview/InterviewHUD'
-import QuestionWorkbench from '../components/interview/QuestionWorkbench'
+import InterviewHeader from '../components/interview/InterviewHeader'
+import AnswerEditor from '../components/interview/AnswerEditor'
 
 const MAX_ANSWER_CHARS = 3000
 const MAX_NOTE_CHARS = 1000
@@ -219,7 +219,7 @@ export default function Interview() {
 
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col w-full">
-      <InterviewHUD
+      <InterviewHeader
         interview={interview}
         current={current}
         total={total}
@@ -232,7 +232,7 @@ export default function Interview() {
         tabSwitches={tabSwitches}
       />
 
-      <QuestionWorkbench
+      <AnswerEditor
         question={question}
         current={current}
         total={total}

@@ -1,7 +1,10 @@
-const { generateOtp, hashOtp, otpExpiry, OTP_RESEND_COOLDOWN_SECONDS } = require('./otpUtils')
+const crypto = require('crypto')
 const { sendOtpEmail } = require('../services/emailService')
 
-// Cross-domain cookie configuration for Render API and Vercel Client
+const OTP_TTL_MINUTES = 10
+const OTP_RESEND_COOLDOWN_SECONDS = 60
+const OTP_MAX_ATTEMPTS = 5
+
 const isProd = () =>
   process.env.NODE_ENV === 'production' ||
   process.env.RENDER === 'true' ||
@@ -16,7 +19,6 @@ const cookieOptions = () => ({
 
 const emailVerified = (u) => Boolean(u.isEmailVerified || u.isVerified)
 
-// Strips sensitive fields (hashes, OTP internals) before returning user records
 const publicUser = (u) => ({
   id: u.id,
   name: u.name,
@@ -33,7 +35,15 @@ const publicUser = (u) => ({
   resumeFileName: u.resumeFileName || '',
 })
 
-// Clears temporary OTP state upon verification or invalidation
+const hashOtp = (code) => crypto.createHash('sha256').update(String(code).trim()).digest('hex')
+
+function isOtpValid(user, code) {
+  if (!user.otpHash || !user.otpExpires || user.otpExpires.getTime() <= Date.now()) return false
+  const a = Buffer.from(user.otpHash, 'hex')
+  const b = Buffer.from(hashOtp(code), 'hex')
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
+}
+
 function clearOtp(user) {
   user.otpCode = null
   user.otpHash = null
@@ -42,17 +52,17 @@ function clearOtp(user) {
   user.otpAttempts = 0
 }
 
-// Issues a SHA-256 hashed 6-digit OTP code and dispatches verification email
 async function issueOtp(user, purpose) {
   if (user.otpLastSentAt && Date.now() - user.otpLastSentAt.getTime() < OTP_RESEND_COOLDOWN_SECONDS * 1000) {
-    const err = new Error('Please wait ' + OTP_RESEND_COOLDOWN_SECONDS + ' seconds before requesting another OTP.')
+    const err = new Error(`Please wait ${OTP_RESEND_COOLDOWN_SECONDS} seconds before requesting another OTP.`)
     err.status = 429
     throw err
   }
-  const code = generateOtp()
+
+  const code = String(crypto.randomInt(100000, 1000000))
   user.otpCode = null
   user.otpHash = hashOtp(code)
-  user.otpExpires = otpExpiry()
+  user.otpExpires = new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000)
   user.otpPurpose = purpose
   user.otpLastSentAt = new Date()
   user.otpAttempts = 0
@@ -63,9 +73,8 @@ async function issueOtp(user, purpose) {
     await sendOtpEmail(user.email, code, purpose)
     emailDelivered = true
   } catch (err) {
-    console.warn(`[OTP Service] Email delivery failed (${err.message}). Falling back to safe code delivery.`)
+    console.warn(`[OTP] Email failed (${err.message}).`)
   }
-
   return { code, emailDelivered }
 }
 
@@ -76,4 +85,7 @@ module.exports = {
   publicUser,
   clearOtp,
   issueOtp,
+  isOtpValid,
+  OTP_RESEND_COOLDOWN_SECONDS,
+  OTP_MAX_ATTEMPTS,
 }

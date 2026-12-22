@@ -1,0 +1,283 @@
+import { useState } from 'react'
+import { Clock, Trash2, Search, ArrowRight, Plus, Award, TrendingUp, Briefcase, CheckCircle2, Bookmark, BarChart2, Check } from 'lucide-react'
+
+export default function DashboardStats({
+  user,
+  sessions,
+  completedSessions,
+  avgScore,
+  rubricAverages,
+  searchFilter,
+  setSearchFilter,
+  filteredSessions,
+  fetchingSessions,
+  deleteSession,
+  navigate,
+  onOpenStudio,
+}) {
+  const [tab, setTab] = useState('all')
+  const firstName = user?.name?.split(' ')[0] || 'Candidate'
+  const role = user?.targetRole || 'Fullstack Developer'
+  const inProgress = sessions.filter((s) => s.status !== 'completed')
+  const qCount = completedSessions.reduce((acc, s) => acc + (s.questionCount || 0), 0)
+  const rate = sessions.length ? Math.round((completedSessions.length / sessions.length) * 100) : 0
+  const badge = avgScore >= 85 ? 'Strong Hire' : avgScore >= 70 ? 'Proficient' : 'In Progress'
+
+  const visible = filteredSessions.filter((s) =>
+    tab === 'completed' ? s.status === 'completed' : tab === 'in_progress' ? s.status !== 'completed' : true
+  )
+
+  const rubricBars = rubricAverages
+    ? [
+        { label: 'Technical Accuracy', value: rubricAverages.technicalAccuracy, desc: 'Correctness of concepts and code', cls: 'bg-blue-600' },
+        { label: 'Depth & Trade-offs', value: rubricAverages.depthAndTradeoffs, desc: 'Edge cases, scaling, and alternatives', cls: 'bg-emerald-600' },
+        { label: 'Structure & Flow', value: rubricAverages.structureAndFlow, desc: 'Organized reasoning and clarity', cls: 'bg-indigo-600' },
+        { label: 'Communication', value: rubricAverages.communication, desc: 'Concise, clear explanations', cls: 'bg-slate-700' },
+      ]
+    : []
+
+  const tabs = [
+    { id: 'all', label: `All (${sessions.length})` },
+    { id: 'completed', label: `Completed (${completedSessions.length})` },
+    { id: 'in_progress', label: `In Progress (${inProgress.length})` },
+  ]
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
+        <div>
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100">Candidate Workspace</span>
+            <span className="text-xs text-slate-400">&bull;</span>
+            <span className="text-xs font-medium text-slate-500">Role: <strong className="text-slate-800">{role}</strong></span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Welcome back, {firstName}</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-xl">
+            Review past interview scores, check your feedback by category, and start a new practice session.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button type="button" onClick={() => navigate('/bookmarks')} className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium text-xs px-3.5 py-2.5 rounded-lg transition cursor-pointer">
+            <Bookmark size={14} className="text-slate-500" />
+            <span>Bookmarks</span>
+          </button>
+          {onOpenStudio && (
+            <button type="button" onClick={onOpenStudio} className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-4 py-2.5 rounded-lg shadow-sm transition cursor-pointer">
+              <Plus size={14} />
+              <span>New Practice Session</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-xs font-medium text-slate-500">Completed Sessions</span>
+              <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600"><Award size={16} /></div>
+            </div>
+            <div className="flex items-baseline gap-2 mb-1">
+              <span className="text-2xl font-bold font-mono text-slate-900">{completedSessions.length}</span>
+              <span className="text-xs text-slate-500">/ {sessions.length} total</span>
+            </div>
+          </div>
+          <div className="pt-2 border-t border-slate-100">
+            <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+              <span>Completion rate</span>
+              <span className="font-semibold text-slate-700">{rate}%</span>
+            </div>
+            <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+              <div className="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style={{ width: `${rate}%` }} />
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-xs font-medium text-slate-500">Aggregate Score</span>
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600"><TrendingUp size={16} /></div>
+            </div>
+            <div className="flex items-baseline gap-2 mb-1">
+              <span className={`text-2xl font-bold font-mono ${avgScore >= 75 ? 'text-emerald-600' : 'text-blue-600'}`}>{avgScore}%</span>
+              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${avgScore >= 85 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60' : 'bg-blue-50 text-blue-700 border border-blue-200/60'}`}>{badge}</span>
+            </div>
+          </div>
+          <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center gap-1.5">
+            <Check size={13} className="text-emerald-500 shrink-0" />
+            <span>Average across completed rounds</span>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-xs font-medium text-slate-500">Scenarios Evaluated</span>
+              <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600"><CheckCircle2 size={16} /></div>
+            </div>
+            <div className="flex items-baseline gap-2 mb-1">
+              <span className="text-2xl font-bold font-mono text-slate-900">{qCount}</span>
+              <span className="text-xs text-slate-500">questions</span>
+            </div>
+          </div>
+          <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center gap-1.5">
+            <BarChart2 size={13} className="text-indigo-500 shrink-0" />
+            <span>Detailed trade-off analysis per item</span>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-xs font-medium text-slate-500">Active Discipline</span>
+              <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700"><Briefcase size={16} /></div>
+            </div>
+            <div className="text-sm font-bold text-slate-900 truncate mb-1">{role}</div>
+          </div>
+          <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+            <span>Adaptive mode</span>
+            <span className="font-semibold text-blue-600 hover:underline cursor-pointer" onClick={() => navigate('/practice')}>Switch &rarr;</span>
+          </div>
+        </div>
+      </div>
+
+      {rubricBars.length > 0 && (
+        <div className="bg-white rounded-xl border border-slate-200 p-5">
+          <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-100 flex-wrap">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">Score Breakdown by Category</h2>
+              <p className="text-xs text-slate-500 m-0">Calculated from your graded answers across completed sessions.</p>
+            </div>
+            <span className="text-xs font-mono text-slate-400">
+              {rubricAverages.sampleSize} graded {rubricAverages.sampleSize === 1 ? 'answer' : 'answers'}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {rubricBars.map((item) => (
+              <div key={item.label} className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-semibold text-slate-700">{item.label}</span>
+                  <span className="font-mono font-bold text-slate-900">{item.value}%</span>
+                </div>
+                <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden mb-1.5">
+                  <div className={`${item.cls} h-1.5 rounded-full`} style={{ width: `${item.value}%` }} />
+                </div>
+                <span className="text-[10px] text-slate-500">{item.desc}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Practice Session History</h2>
+            <p className="text-xs text-slate-500 mt-0.5">Review completed evaluations, download scorecards, or resume in-progress interviews.</p>
+          </div>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-xs" role="tablist">
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`px-3 py-1 rounded-md font-medium transition cursor-pointer ${tab === t.id ? 'bg-white text-slate-900 font-semibold' : 'text-slate-600 hover:text-slate-900'}`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <div className="relative w-full sm:w-56">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={searchFilter}
+                onChange={(e) => setSearchFilter(e.target.value)}
+                placeholder="Search history..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+              />
+            </div>
+          </div>
+        </div>
+
+        {fetchingSessions ? (
+          <div className="text-center py-12 text-xs text-slate-400 font-mono">Loading practice records...</div>
+        ) : visible.length === 0 ? (
+          sessions.length === 0 ? (
+            <div className="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+              <Briefcase size={28} className="mx-auto text-slate-400 mb-2.5" />
+              <h3 className="text-sm font-semibold text-slate-900 mb-1">No Practice Sessions Yet</h3>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto mb-4">Launch your first mock round to get structured rubric feedback.</p>
+              {onOpenStudio && (
+                <button type="button" onClick={onOpenStudio} className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-4 py-2 rounded-lg transition cursor-pointer">
+                  <Plus size={14} /> Start Practice Session
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="text-center py-10 text-xs text-slate-500">No sessions match the current filter.</div>
+          )
+        ) : (
+          <div className="flex flex-col gap-3">
+            {visible.map((s) => {
+              const done = s.status === 'completed'
+              const score = s.overallScore ?? s.totalScore
+              const date = s.createdAt ? new Date(s.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recently'
+              const title = s.role === 'Resume-based Interview' ? 'Resume-Calibrated Session' : s.role || 'Software Engineer'
+
+              return (
+                <div
+                  key={s._id}
+                  onClick={() => navigate(done ? `/results/${s._id}` : `/interview/${s._id}`)}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition cursor-pointer gap-4 group"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${done ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60' : 'bg-blue-50 text-blue-700 border border-blue-200/60'}`}>
+                        {done ? 'Completed' : 'In Progress'}
+                      </span>
+                      <span className="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded capitalize">{s.difficulty || 'Medium'}</span>
+                      <span className="text-[10px] text-slate-500 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded font-mono">{s.questionCount || 5} Scenarios</span>
+                      {s.timerMinutes > 0 && (
+                        <span className="text-[10px] text-slate-500 flex items-center gap-1 font-mono"><Clock size={11} /> {s.timerMinutes}m</span>
+                      )}
+                    </div>
+                    <h3 className="font-bold text-slate-900 text-sm truncate group-hover:text-blue-600 transition">{title}</h3>
+                    <p className="text-xs text-slate-500 truncate mt-0.5">{s.category || s.topic || 'General Practice'} &bull; {date}</p>
+                  </div>
+
+                  <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                    {done ? (
+                      <div className="flex items-center gap-2">
+                        {score !== undefined && (
+                          <span className={`text-xs font-mono font-bold px-2.5 py-1 rounded-md ${score >= 85 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}`}>
+                            {score}% Score
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 group-hover:text-blue-700 transition">
+                          <span>Review Rubric</span>
+                          <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-lg group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition">
+                        <span>Resume Round</span>
+                        <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+                      </span>
+                    )}
+                    <button type="button" onClick={(e) => deleteSession(s._id, e)} title="Delete Session" className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

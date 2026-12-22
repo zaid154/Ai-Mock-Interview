@@ -40,7 +40,7 @@ export default function Bookmarks() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 pb-6 border-b border-slate-200">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 mb-1">
+          <h1 className="text-2xl font-bold text-slate-900 mb-1">
             Saved Questions
           </h1>
           <p className="text-xs text-slate-500">
@@ -67,7 +67,7 @@ export default function Bookmarks() {
           Loading saved questions...
         </div>
       ) : bookmarks.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-lg mx-auto shadow-xs my-auto">
+        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-lg mx-auto my-auto">
           <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4 border border-blue-100">
             <Bookmark size={26} />
           </div>
@@ -79,7 +79,7 @@ export default function Bookmarks() {
           </p>
           <Link
             to="/practice"
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl shadow-xs transition"
+            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition"
           >
             <span>Start Practice Session</span>
             <ArrowRight size={14} />

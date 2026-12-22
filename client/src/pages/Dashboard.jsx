@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import api, { apiError } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import { useConfirm } from '../components/ConfirmDialog'
-import PerformanceHub from '../components/dashboard/PerformanceHub'
+import DashboardStats from '../components/dashboard/DashboardStats'
 
 export default function Dashboard() {
   const { user } = useAuth()
@@ -61,7 +61,7 @@ export default function Dashboard() {
 
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex-1 flex flex-col w-full">
-      <PerformanceHub
+      <DashboardStats
         user={user}
         sessions={sessions}
         completedSessions={completedSessions}

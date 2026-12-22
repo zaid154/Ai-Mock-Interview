@@ -2,76 +2,55 @@ const crypto = require('crypto')
 const Interview = require('../models/interviewModel')
 const User = require('../models/userModel')
 const Resume = require('../models/resumeModel')
-const { getSetting } = require('../utils/settingsUtils')
+const { getSetting } = require('../utils/settings')
 const { generateQuestions, generateQuiz, evaluateInterview, extractResumeContext, getFastQuestions, generateFollowUpProbe } = require('../services/aiService')
 const { MAX_ANSWER_CHARS, MAX_NOTE_CHARS, MAX_SESSION_NOTES_CHARS, sanitizeUntrustedText } = require('../utils/aiSecurity')
 
 const GUEST_TTL_MS = 24 * 60 * 60 * 1000
 
 async function guestModeEnabled() {
-  const value = await getSetting('allowGuestInterviews', true)
-  return value === true || value === 'true'
+  const val = await getSetting('allowGuestInterviews', true)
+  return val === true || val === 'true'
 }
 
 async function findAccessibleInterview(req, id) {
-  if (req.userId) {
-    return Interview.findOne({ _id: id, user: req.userId })
-  }
+  if (req.userId) return Interview.findOne({ _id: id, user: req.userId })
   if (!(await guestModeEnabled())) return null
   const token = String(req.get('x-guest-token') || '').trim()
-  if (!token) return null
-  return Interview.findOne({ _id: id, isGuest: true, guestToken: token })
+  return token ? Interview.findOne({ _id: id, isGuest: true, guestToken: token }) : null
 }
 
 function computeScoreMeta(questions = []) {
-  if (!Array.isArray(questions) || questions.length === 0) return null
-  if (questions.every((q) => q.score === undefined || q.score === null)) return null
+  if (!Array.isArray(questions) || !questions.length || questions.every((q) => q.score == null)) return null
   const totalScore = questions.reduce((sum, q) => sum + (Number(q.score) || 0), 0)
   const maxScore = questions.length * 10
-  const percentage = Math.max(0, Math.min(100, Math.round((totalScore / maxScore) * 100)))
-  return { totalScore, maxScore, percentage }
+  return { totalScore, maxScore, percentage: Math.max(0, Math.min(100, Math.round((totalScore / maxScore) * 100))) }
 }
 
 function publicInterview(interview) {
   const obj = interview.toObject ? interview.toObject() : { ...interview }
   delete obj.guestToken
+
   if (obj.mode === 'quiz' && obj.status !== 'completed') {
     obj.questions = obj.questions.map((q) => ({ ...q, correctIndex: undefined }))
   } else if (Array.isArray(obj.questions)) {
     obj.questions = obj.questions.map((q) =>
-      (!q.answer?.trim() && (q.score > 0 || !q.feedback))
-        ? { ...q, score: 0, feedback: 'No response was submitted for this question.' }
-        : q
+      !q.answer?.trim() && (q.score > 0 || !q.feedback) ? { ...q, score: 0, feedback: 'No response was submitted for this question.' } : q
     )
   }
+
   if (obj.status === 'completed') {
     const meta = computeScoreMeta(obj.questions)
-    if (meta) {
-      obj.totalScore = meta.totalScore
-      obj.maxScore = meta.maxScore
-      obj.overallScore = meta.percentage
-    }
+    if (meta) Object.assign(obj, { totalScore: meta.totalScore, maxScore: meta.maxScore, overallScore: meta.percentage })
   }
   return obj
 }
 
-const syncUserResume = async (userId, resumeId, fileName, text) => {
+async function syncUserResume(userId, resumeId, fileName, text) {
   await Promise.all([
-    resumeId
-      ? Resume.updateMany({ user: userId, _id: { $ne: resumeId } }, { isActive: false })
-      : Resume.updateMany({ user: userId }, { isActive: false }),
-    resumeId
-      ? Resume.findByIdAndUpdate(resumeId, { isActive: true }, { new: true })
-      : Promise.resolve(),
-    User.findByIdAndUpdate(
-      userId,
-      {
-        activeResume: resumeId || null,
-        resumeFileName: fileName || '',
-        resumeText: text || '',
-      },
-      { new: true }
-    ),
+    Resume.updateMany({ user: userId, ...(resumeId ? { _id: { $ne: resumeId } } : {}) }, { isActive: false }),
+    resumeId ? Resume.findByIdAndUpdate(resumeId, { isActive: true }) : Promise.resolve(),
+    User.findByIdAndUpdate(userId, { activeResume: resumeId || null, resumeFileName: fileName || '', resumeText: text || '' }),
   ])
 }
 
@@ -81,32 +60,27 @@ async function startInterview(req, res) {
     return res.status(403).json({ error: 'Guest interviews are disabled. Please sign in to continue.' })
   }
 
-  const { role, difficulty, experience, mode = 'questions', category = 'General', timerMinutes = 0, questions: preGenerated } = req.body
+  const { role, difficulty, experience, mode = 'questions', category = 'General', timerMinutes = 0 } = req.body
   const count = isGuest ? Math.min(Number(req.body.count) || 5, 5) : (Number(req.body.count) || 5)
   const activeResume = isGuest ? null : await Resume.findOne({ user: req.userId, isActive: true })
-  const resumeContext = isGuest ? (req.body.resumeContext || null) : (activeResume?.resumeContext || null)
-  const hasResume = Boolean(resumeContext)
+  const resumeCtx = isGuest ? (req.body.resumeContext || null) : (activeResume?.resumeContext || null)
+  const hasResume = Boolean(resumeCtx)
   if (!hasResume && !role) return res.status(400).json({ error: 'Tell us the role you want to practise for' })
 
-  let questions = isGuest ? null : preGenerated
+  let questions = isGuest ? null : req.body.questions
   if (!Array.isArray(questions) || !questions.length) {
     if (mode === 'quiz') {
       try {
-        const quiz = await generateQuiz(role, difficulty, count, experience, resumeContext, category)
+        const quiz = await generateQuiz(role, difficulty, count, experience, resumeCtx, category)
         questions = quiz.map((q) => ({ prompt: q.prompt, options: q.options, correctIndex: q.correctIndex, selectedIndex: null }))
-      } catch (err) {
+      } catch {
         return res.status(503).json({ error: 'Quiz mode needs a working Gemini API key. Add one in admin settings, or use Questions mode.' })
       }
     } else {
-      try {
-        const prompts = hasResume
-          ? await generateQuestions(role, difficulty, count, experience, resumeContext, category)
-          : await getFastQuestions(role, difficulty, count, category)
-        questions = prompts.map((prompt) => ({ prompt }))
-      } catch {
-        const prompts = await getFastQuestions(role, difficulty, count, category)
-        questions = prompts.map((prompt) => ({ prompt }))
-      }
+      const prompts = hasResume
+        ? await generateQuestions(role, difficulty, count, experience, resumeCtx, category)
+        : await getFastQuestions(role, difficulty, count, category)
+      questions = prompts.map((prompt) => ({ prompt }))
     }
   }
 
@@ -126,58 +100,43 @@ async function startInterview(req, res) {
     status: 'in_progress',
     questions,
   })
-  res.status(201).json({
-    interview: publicInterview(interview),
-    ...(guestToken ? { guestToken } : {}),
-  })
+  res.status(201).json({ interview: publicInterview(interview), ...(guestToken ? { guestToken } : {}) })
 }
 
 function computeRubricAverages(interviews = []) {
-  let techSum = 0
-  let depthSum = 0
-  let flowSum = 0
-  let commSum = 0
+  const sums = { technicalAccuracy: 0, depthAndTradeoffs: 0, structureAndFlow: 0, communication: 0 }
   let count = 0
 
-  for (const session of interviews) {
-    if (session.status !== 'completed' || !Array.isArray(session.questions)) continue
-    for (const q of session.questions) {
-      if (!q.rubric || typeof q.rubric !== 'object') continue
-      const tech = Number(q.rubric.technicalAccuracy) || 0
-      const depth = Number(q.rubric.depthAndTradeoffs) || 0
-      const flow = Number(q.rubric.structureAndFlow) || 0
-      const comm = Number(q.rubric.communication) || 0
-      if (tech + depth + flow + comm === 0) continue
-      techSum += tech
-      depthSum += depth
-      flowSum += flow
-      commSum += comm
+  for (const s of interviews) {
+    if (s.status !== 'completed' || !Array.isArray(s.questions)) continue
+    for (const q of s.questions) {
+      if (!q.rubric) continue
+      const vals = Object.keys(sums).map((k) => Number(q.rubric[k]) || 0)
+      if (vals.every((v) => v === 0)) continue
+      Object.keys(sums).forEach((k, i) => { sums[k] += vals[i] })
       count += 1
     }
   }
-
-  if (count === 0) return null
+  if (!count) return null
 
   return {
     sampleSize: count,
-    technicalAccuracy: Math.min(100, Math.round((techSum / (count * 3)) * 100)),
-    depthAndTradeoffs: Math.min(100, Math.round((depthSum / (count * 3)) * 100)),
-    structureAndFlow: Math.min(100, Math.round((flowSum / (count * 2)) * 100)),
-    communication: Math.min(100, Math.round((commSum / (count * 2)) * 100)),
+    technicalAccuracy: Math.min(100, Math.round((sums.technicalAccuracy / (count * 3)) * 100)),
+    depthAndTradeoffs: Math.min(100, Math.round((sums.depthAndTradeoffs / (count * 3)) * 100)),
+    structureAndFlow: Math.min(100, Math.round((sums.structureAndFlow / (count * 2)) * 100)),
+    communication: Math.min(100, Math.round((sums.communication / (count * 2)) * 100)),
   }
 }
 
 async function listInterviews(req, res) {
-  const interviews = await Interview.find({ user: req.userId })
+  const list = await Interview.find({ user: req.userId })
     .sort({ createdAt: -1 })
     .select('role category experience difficulty mode timerMinutes status overallScore createdAt questions notes')
     .lean()
 
-  const rubricAverages = computeRubricAverages(interviews)
-
   res.json({
-    rubricAverages,
-    interviews: interviews.map(({ questions, ...item }) => {
+    rubricAverages: computeRubricAverages(list),
+    interviews: list.map(({ questions, ...item }) => {
       const meta = item.status === 'completed' ? computeScoreMeta(questions) : null
       return {
         ...item,
@@ -206,12 +165,9 @@ async function submitInterview(req, res) {
     interview.questions.forEach((q, i) => {
       const raw = answers[i]
       const isObj = raw !== null && typeof raw === 'object'
-      const value = isObj ? raw.answer : raw
-      const n = Number(value)
-      const picked =
-        value !== '' && value !== null && value !== undefined && Number.isInteger(n) && n >= 0 && n < q.options.length
-          ? n
-          : null
+      const val = isObj ? raw.answer : raw
+      const n = Number(val)
+      const picked = val !== '' && val != null && Number.isInteger(n) && n >= 0 && n < q.options.length ? n : null
       q.selectedIndex = picked
       if (isObj && typeof raw.notes === 'string') q.notes = sanitizeUntrustedText(raw.notes, MAX_NOTE_CHARS)
       const right = picked === q.correctIndex
@@ -226,10 +182,7 @@ async function submitInterview(req, res) {
       const raw = answers[i]
       const isObj = raw !== null && typeof raw === 'object'
       q.answer = sanitizeUntrustedText(isObj ? raw.answer : raw, MAX_ANSWER_CHARS)
-      if (isObj && typeof raw.notes === 'string') {
-        q.notes = sanitizeUntrustedText(raw.notes, MAX_NOTE_CHARS)
-      }
-      // Do not overwrite server-generated q.followUpPrompt from client submit payload.
+      if (isObj && typeof raw.notes === 'string') q.notes = sanitizeUntrustedText(raw.notes, MAX_NOTE_CHARS)
     })
     const result = await evaluateInterview(interview.role, interview.questions.map((q) => ({ prompt: q.prompt, answer: q.answer })))
     interview.questions.forEach((q, i) => {
@@ -273,14 +226,13 @@ async function updateNotes(req, res) {
   } else {
     interview.notes = sanitizeUntrustedText(notes, MAX_SESSION_NOTES_CHARS)
   }
-
   await interview.save()
   res.json({ ok: true, interview: publicInterview(interview) })
 }
 
 async function deleteInterview(req, res) {
   const result = await Interview.deleteOne({ _id: req.params.id, user: req.userId })
-  if (result.deletedCount === 0) return res.status(404).json({ error: 'Interview not found' })
+  if (!result.deletedCount) return res.status(404).json({ error: 'Interview not found' })
   res.json({ ok: true })
 }
 
@@ -305,8 +257,7 @@ async function uploadResume(req, res) {
   try {
     const { extractText, getDocumentProxy } = await import('unpdf')
     const pdf = await getDocumentProxy(new Uint8Array(req.file.buffer))
-    const result = await extractText(pdf, { mergePages: true })
-    text = String(result.text || '').trim()
+    text = String((await extractText(pdf, { mergePages: true })).text || '').trim()
   } catch {
     return res.status(400).json({ error: 'Could not read that PDF. Try another file.' })
   }
@@ -317,44 +268,19 @@ async function uploadResume(req, res) {
     return res.json({ ok: true, cached: false, fileName, resumeContext, message: 'Resume parsed for this guest session.' })
   }
 
-  const newResume = await Resume.create({ user: req.userId, fileName, fileHash, rawText: text, resumeContext, isActive: true })
-  await syncUserResume(req.userId, newResume._id, fileName, text)
-
+  const doc = await Resume.create({ user: req.userId, fileName, fileHash, rawText: text, resumeContext, isActive: true })
+  await syncUserResume(req.userId, doc._id, fileName, text)
   return res.status(201).json({ ok: true, cached: false, fileName, resumeContext, message: 'Resume parsed and structured context saved.' })
 }
 
 async function getActiveResume(req, res) {
   let resume = await Resume.findOne({ user: req.userId, isActive: true }).select('fileName createdAt resumeContext')
-
-  // Resilient fallback: Check User activeResume or resumeFileName if not found by isActive
   if (!resume) {
-    const user = await User.findById(req.userId).select('activeResume resumeFileName')
-    if (user?.activeResume) {
-      resume = await Resume.findById(user.activeResume).select('fileName createdAt resumeContext')
-      if (resume) {
-        resume.isActive = true
-        await resume.save()
-      }
-    } else if (user?.resumeFileName) {
-      resume = await Resume.findOne({ user: req.userId, fileName: user.resumeFileName }).sort({ createdAt: -1 })
-      if (resume) {
-        resume.isActive = true
-        await resume.save()
-      }
-    }
+    resume = await Resume.findOne({ user: req.userId }).sort({ createdAt: -1 }).select('fileName createdAt resumeContext rawText')
+    if (resume) await syncUserResume(req.userId, resume._id, resume.fileName, resume.rawText)
   }
-
-  if (!resume) {
-    const latest = await Resume.findOne({ user: req.userId }).sort({ createdAt: -1 })
-    if (latest) {
-      latest.isActive = true
-      await latest.save()
-      await syncUserResume(req.userId, latest._id, latest.fileName, latest.rawText)
-      resume = latest
-    }
-  }
-
   if (!resume) return res.json({ active: false, fileName: '', resumeContext: null })
+
   return res.json({
     active: true,
     fileName: resume.fileName,

@@ -83,10 +83,10 @@ export default function OtpVerify() {
     <div className="flex-1 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-50">
       <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 mx-auto mb-3 shadow-xs">
+          <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 mx-auto mb-3">
             <MailCheck size={24} />
           </div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight mb-1">
+          <h1 className="text-xl font-bold text-slate-900 mb-1">
             Verify Email
           </h1>
           <p className="text-xs text-slate-500">

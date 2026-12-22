@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Bookmark, ChevronDown, ChevronUp, Lightbulb, CheckCircle2 } from 'lucide-react'
 import { normalizePrompt } from '../lib/text'
-import FormattedPrompt from './FormattedPrompt'
+import PromptText from './PromptText'
 
-export default function QuestionEvaluationList({
+export default function AnswerReview({
   questions = [],
   bookmarkedMap = {},
   onBookmarkQuestion,
@@ -21,7 +21,7 @@ export default function QuestionEvaluationList({
         const score = q.score ?? 0
 
         return (
-          <div key={idx} className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col gap-4">            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 flex-wrap">
+          <div key={idx} className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col gap-4">            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 flex-wrap">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">
                   Question {idx + 1}
@@ -49,7 +49,7 @@ export default function QuestionEvaluationList({
                 <span>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
               </button>
             </div>            <div className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
-              <FormattedPrompt text={q.prompt} />
+              <PromptText text={q.prompt} />
             </div>            {hasAnswer ? (
               <div>
                 <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
@@ -85,7 +85,7 @@ export default function QuestionEvaluationList({
                 </button>
 
                 {isOpen && (
-                  <div className="mt-2.5 p-4 rounded-xl bg-slate-100/80 border border-slate-200 text-xs text-slate-800 leading-relaxed font-sans whitespace-pre-wrap animate-in fade-in">
+                  <div className="mt-2.5 p-4 rounded-xl bg-slate-100/80 border border-slate-200 text-xs text-slate-800 leading-relaxed font-sans whitespace-pre-wrap">
                     <div className="font-bold text-slate-900 mb-1.5 uppercase tracking-wider text-[11px] flex items-center gap-1 text-emerald-700">
                       <CheckCircle2 size={13} />
                       <span>Recommended Technical Architecture</span>

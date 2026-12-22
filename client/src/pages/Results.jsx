@@ -5,7 +5,7 @@ import api, { apiError } from '../lib/api'
 import { normalizePrompt } from '../lib/text'
 import { useAuth } from '../context/AuthContext'
 import ScoreChart from '../components/ScoreChart'
-import QuestionEvaluationList from '../components/QuestionEvaluationList'
+import AnswerReview from '../components/AnswerReview'
 import { RotateCcw, LayoutDashboard, Save, FileText, Download } from 'lucide-react'
 
 function verdict(score) {
@@ -98,7 +98,7 @@ export default function Results() {
 
   if (!interview) {
     return (
-      <div className="max-w-md mx-auto p-12 text-center bg-white rounded-2xl border border-slate-200 shadow-xs my-auto">
+      <div className="max-w-md mx-auto p-12 text-center bg-white rounded-2xl border border-slate-200 my-auto">
         <h2 className="text-base font-bold text-slate-900 mb-2">Interview Session Not Found</h2>
         <Link to="/dashboard" className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-4 py-2 rounded-lg">
           Back to Dashboard
@@ -155,7 +155,7 @@ export default function Results() {
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 mb-1">
+          <h1 className="text-2xl font-bold text-slate-900 mb-1">
             {interview.role}
           </h1>
           <p className="text-xs text-slate-500 m-0">
@@ -167,7 +167,7 @@ export default function Results() {
           <button
             type="button"
             onClick={exportScorecard}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
             title="Download complete report as Markdown"
           >
             <Download size={13} className="text-blue-600" /> Export Report
@@ -180,13 +180,13 @@ export default function Results() {
           </Link>
           <Link
             to={user ? '/dashboard' : '/register'}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition cursor-pointer"
           >
             <LayoutDashboard size={14} /> {user ? 'Dashboard' : 'Save History'}
           </Link>
         </div>
       </div>      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
             Overall Readiness Score
           </span>
@@ -207,7 +207,7 @@ export default function Results() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
             Questions Assessed
           </span>
@@ -219,7 +219,7 @@ export default function Results() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
             Difficulty
           </span>
@@ -230,12 +230,12 @@ export default function Results() {
             {interview.experience ? `${interview.experience} level session` : 'Practice session'}
           </div>
         </div>
-      </div>      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs mb-8">
+      </div>      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 mb-8">
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-4">
           Per-Question Score Breakdown (0 - 10 Scale)
         </h3>
         <ScoreChart questions={interview.questions} />
-      </div>      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs mb-8">
+      </div>      <div className="bg-white rounded-2xl border border-slate-200 p-5 mb-8">
         <div className="flex items-center justify-between mb-2">
           <label htmlFor="session-notes" className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
             <FileText size={14} className="text-blue-600" />
@@ -245,7 +245,7 @@ export default function Results() {
             type="button"
             onClick={handleSaveNotes}
             disabled={savingNotes}
-            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-xs cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs cursor-pointer disabled:opacity-50"
           >
             <Save size={12} /> {savingNotes ? 'Saving...' : 'Save Notes'}
           </button>
@@ -262,7 +262,7 @@ export default function Results() {
         <h2 className="text-lg font-bold text-slate-900 mb-4">
           Detailed Question Rubrics &amp; Model Solutions
         </h2>
-        <QuestionEvaluationList
+        <AnswerReview
           questions={interview.questions}
           bookmarkedMap={bookmarkedMap}
           onBookmarkQuestion={handleBookmarkQuestion}

@@ -11,7 +11,7 @@ export default function ProfileEdit({
   onSaveProfile,
 }) {
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+    <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8">
       <div className="mb-6 pb-4 border-b border-slate-100">
         <h2 className="text-base font-bold text-slate-900 mb-1">
           Personal Information

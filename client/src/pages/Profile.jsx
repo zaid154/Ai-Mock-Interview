@@ -99,7 +99,7 @@ export default function Profile() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-2xl font-bold text-slate-900">
                 {user?.name || 'Candidate Profile'}
               </h1>
               {user?.isEmailVerified || user?.isVerified ? (

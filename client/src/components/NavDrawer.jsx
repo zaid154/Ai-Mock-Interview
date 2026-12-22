@@ -13,7 +13,7 @@ export default function NavDrawer({ isOpen, onClose, user, logout, allowGuestInt
   return createPortal(
     <div className="fixed inset-0 z-50 overflow-hidden">      <div
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/40 transition-opacity animate-in fade-in"
+        className="fixed inset-0 bg-slate-900/40 transition-opacity"
         aria-hidden="true"
       />      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
         <div className="w-72 bg-white shadow-lg border-l border-slate-200 p-5 flex flex-col justify-between animate-in slide-in-from-right duration-200">
@@ -124,7 +124,7 @@ export default function NavDrawer({ isOpen, onClose, user, logout, allowGuestInt
                 <Link
                   to="/register"
                   onClick={onClose}
-                  className="w-full text-center px-3 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition"
+                  className="w-full text-center px-3 py-2 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition"
                 >
                   Get Started
                 </Link>

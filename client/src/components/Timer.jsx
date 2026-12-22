@@ -39,7 +39,7 @@ export default function Timer({ minutes, onTimeUp, label = 'Time Remaining' }) {
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-mono font-bold transition shadow-xs ${badgeColor}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-mono font-bold transition ${badgeColor}`}
       title={label}
     >
       <Clock size={13} className={isUrgent ? 'text-rose-600' : isWarn ? 'text-amber-600' : 'text-slate-500'} />

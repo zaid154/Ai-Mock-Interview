@@ -11,7 +11,7 @@ import {
   BarChart3,
   Users,
 } from 'lucide-react'
-import PracticeStudio from '../components/dashboard/PracticeStudio'
+import PracticeForm from '../components/dashboard/PracticeForm'
 
 const DIFFICULTY_MAP = { Junior: 'easy', Intermediate: 'medium', Senior: 'hard' }
 
@@ -247,7 +247,7 @@ export default function Practice() {
     <main className="max-w-4xl mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col w-full">
       {/* Clean Page Title */}
       <div className="mb-4">
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
           Practice Studio
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
@@ -256,7 +256,7 @@ export default function Practice() {
       </div>
 
       {/* Main Studio Setup Form */}
-      <PracticeStudio
+      <PracticeForm
         role={role}
         setRole={setRole}
         topic={topic}

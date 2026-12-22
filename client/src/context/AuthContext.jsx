@@ -12,49 +12,36 @@ export function AuthProvider({ children }) {
   async function refreshVerificationSetting() {
     try {
       const { data } = await api.get('/auth/verification-settings')
-      setRequireEmailVerification(data.requireEmailVerification === true)
+      const reqVerify = data.requireEmailVerification === true
+      setRequireEmailVerification(reqVerify)
       setAllowGuestInterviews(data.allowGuestInterviews === true)
-      return data.requireEmailVerification === true
+      return reqVerify
     } catch {
       return false
     }
   }
 
-  useEffect(() => {
-    Promise.all([
-      api.get('/auth/me').catch((err) => err?.response || null),
-      refreshVerificationSetting().catch(() => false),
-    ])
-      .then(([res]) => {
-        if (res?.data?.user) {
-          setUser(res.data.user)
-        } else if (res?.status === 401 || res?.status === 403) {
-          localStorage.removeItem('mockmate_token')
-        }
-      })
-      .finally(() => setLoading(false))
-  }, [])
-
   function establishSession(data) {
-    if (data?.token) {
-      localStorage.setItem('mockmate_token', data.token)
-    }
-    if (data?.user) {
-      setUser(data.user)
-    }
+    if (data?.token) localStorage.setItem('mockmate_token', data.token)
+    if (data?.user) setUser(data.user)
   }
 
   async function refreshUser() {
     try {
       const { data } = await api.get('/auth/me')
-      if (data?.user) {
-        setUser(data.user)
-      }
+      if (data?.user) setUser(data.user)
       return data?.user || null
-    } catch {
+    } catch (err) {
+      if (err?.response?.status === 401 || err?.response?.status === 403) {
+        localStorage.removeItem('mockmate_token')
+      }
       return null
     }
   }
+
+  useEffect(() => {
+    Promise.all([refreshUser(), refreshVerificationSetting()]).finally(() => setLoading(false))
+  }, [])
 
   async function login(email, password) {
     const { data } = await api.post('/auth/login', { email, password })
@@ -74,9 +61,7 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
-    try {
-      await api.post('/auth/logout')
-    } catch {}
+    try { await api.post('/auth/logout') } catch {}
     localStorage.removeItem('mockmate_token')
     setUser(null)
   }
@@ -84,19 +69,10 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider
       value={{
-        user,
-        setUser,
-        loading,
-        login,
-        register,
-        logout,
-        establishSession,
-        completeRegistration,
-        refreshUser,
-        requireEmailVerification,
-        allowGuestInterviews,
-        setAllowGuestInterviews,
-        refreshVerificationSetting,
+        user, setUser, loading,
+        login, register, logout,
+        establishSession, completeRegistration, refreshUser,
+        requireEmailVerification, allowGuestInterviews, setAllowGuestInterviews, refreshVerificationSetting,
       }}
     >
       {children}
