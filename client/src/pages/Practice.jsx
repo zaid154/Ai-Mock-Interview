@@ -1,88 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import api, { apiError } from '../lib/api'
+import { apiError } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
-import {
-  Code2,
-  Database,
-  Layers,
-  Network,
-  BarChart3,
-  Users,
-} from 'lucide-react'
+import { CURATED_TRACKS, DIFFICULTY_MAP } from '../data/practiceTracks'
+import { getActiveResume, uploadResume, removeActiveResume } from '../services/resumeService'
+import { startInterview } from '../services/interviewService'
 import PracticeForm from '../components/dashboard/PracticeForm'
-
-const DIFFICULTY_MAP = { Junior: 'easy', Intermediate: 'medium', Senior: 'hard' }
-
-const CURATED_TRACKS = [
-  {
-    id: 'frontend',
-    title: 'Frontend & Web Architecture',
-    role: 'Frontend Engineer',
-    topic: 'React & Modern Web Architecture',
-    difficulty: 'Intermediate',
-    count: 5,
-    timer: '0',
-    icon: Code2,
-    desc: 'Component architecture, Virtual DOM reconciliation, useMemo trade-offs, and state management.',
-  },
-  {
-    id: 'backend',
-    title: 'Backend & Microservices',
-    role: 'Backend Developer',
-    topic: 'Node.js, Express & Microservices',
-    difficulty: 'Senior',
-    count: 5,
-    timer: '0',
-    icon: Database,
-    desc: 'JWT authentication & refresh tokens, connection pooling, rate limiting, and RESTful API architecture.',
-  },
-  {
-    id: 'fullstack',
-    title: 'MERN Fullstack Engineering',
-    role: 'Fullstack Developer',
-    topic: 'MERN Architecture & Performance',
-    difficulty: 'Intermediate',
-    count: 5,
-    timer: '0',
-    icon: Layers,
-    desc: 'End-to-end full stack architecture, query optimization, database indexing, and async API integration.',
-  },
-  {
-    id: 'system-design',
-    title: 'System Design & Scalability',
-    role: 'System Design Architect',
-    topic: 'System Design, Scalability & Caching',
-    difficulty: 'Senior',
-    count: 5,
-    timer: '0',
-    icon: Network,
-    desc: 'Distributed systems, Redis cache-aside patterns, database sharding, and high-availability architecture.',
-  },
-  {
-    id: 'data',
-    title: 'Data & Business Intelligence',
-    role: 'Data Analyst',
-    topic: 'SQL, Data Analysis & Business Intelligence',
-    difficulty: 'Intermediate',
-    count: 5,
-    timer: '0',
-    icon: BarChart3,
-    desc: 'Complex SQL queries, retention cohorts, metric anomaly investigation, and reporting pipeline design.',
-  },
-  {
-    id: 'behavioral',
-    title: 'Behavioral & Leadership',
-    role: 'Engineering Lead / Team Member',
-    topic: 'STAR Framework & Conflict Resolution',
-    difficulty: 'Senior',
-    count: 5,
-    timer: '0',
-    icon: Users,
-    desc: 'STAR method responses, handling technical disagreements, team leadership, and executive communication.',
-  },
-]
 
 export default function Practice() {
   const { user, setUser } = useAuth()
@@ -121,9 +45,8 @@ export default function Practice() {
     }
 
     let mounted = true
-    api
-      .get('/interviews/resume/active')
-      .then(({ data }) => {
+    getActiveResume()
+      .then((data) => {
         if (mounted && data?.active && data?.fileName) {
           setResumeFileName(data.fileName)
           if (typeof setUser === 'function') {
@@ -157,14 +80,9 @@ export default function Practice() {
       return toast.error('File size must be under 5 MB')
     }
 
-    const form = new FormData()
-    form.append('resume', file)
-
     const loadingToast = toast.loading('Parsing resume...')
     try {
-      const { data } = await api.post('/interviews/resume', form, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
+      const data = await uploadResume(file)
       const finalFileName = data.fileName || file.name
       setResumeFileName(finalFileName)
       if (!user) {
@@ -187,7 +105,7 @@ export default function Practice() {
       return toast.success('Resume removed')
     }
     try {
-      await api.delete('/interviews/resume/active')
+      await removeActiveResume()
       setResumeFileName('')
       if (typeof setUser === 'function') {
         setUser((prev) => (prev ? { ...prev, resumeFileName: '', hasResume: false } : prev))
@@ -215,8 +133,7 @@ export default function Practice() {
     cancelRef.current = false
 
     try {
-      // FIXED PAYLOAD: matches backend schema (role, category, difficulty, count, timerMinutes, mode)
-      const { data } = await api.post('/interviews', {
+      const data = await startInterview({
         role: targetRole,
         category: finalTopic,
         experience: targetDiff,

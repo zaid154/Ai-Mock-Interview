@@ -28,7 +28,7 @@ const allowedOrigins = Array.from(
 
 app.use(helmet())
 
-const isDev = process.env.NODE_ENV === 'development' || !process.env.NODE_ENV
+const isDev = process.env.NODE_ENV === 'development'
 
 // Rate limiters
 const apiLimiter = rateLimit({
@@ -43,7 +43,7 @@ app.use('/api/', apiLimiter)
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 1000,
+  max: 20,
   message: { error: 'Too many authentication attempts. Please try again later.' },
   standardHeaders: true,
   legacyHeaders: false,
@@ -66,7 +66,7 @@ app.use(
         isDev &&
         (cleanOrigin.startsWith('http://localhost:') || cleanOrigin.startsWith('http://127.0.0.1:'))
 
-      if (isAllowedList || isLocalOrigin || isDev) {
+      if (isAllowedList || isLocalOrigin) {
         return callback(null, true)
       }
       return callback(null, false)

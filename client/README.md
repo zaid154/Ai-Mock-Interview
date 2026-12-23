@@ -2,25 +2,25 @@
 
 The frontend client for MockMate AI is a Single Page Application built with React 18, Vite, and React Router v6.
 
-## Architecture
+## File Structure
 
-- **React 18 & Vite:** Fast development HMR and optimized production builds.
-- **React Router v6:** Route protection via `<ProtectedRoute>` and `<AdminRoute>`.
-- **Tailwind CSS:** Clean White & Royal Blue UI with minimal base styles in `src/index.css`.
-- **Recharts:** Score breakdowns and skill assessment visualizations.
-- **Web Speech API:** Real-time verbal response dictation.
+- **`src/services/`**: Thin API modules matching backend domains (all HTTP calls live here, not inside UI components):
+  - `authService.js` — Login, register, OTP, password reset, profile updates.
+  - `resumeService.js` — PDF resume upload, active resume fetch, and removal.
+  - `interviewService.js` — Start, list, fetch, submit, follow-up probe, notes, and delete sessions.
+  - `bookmarkService.js` — List, toggle, and delete bookmarks.
+  - `adminService.js` — Overview, users, question bank, settings, API keys, and test email.
+- **`src/data/`**: Static UI presets (`practiceTracks.js`).
+- **`src/context/`**: `AuthContext.jsx` (user session, login/logout, auth settings).
+- **`src/lib/`**: Axios client with JWT + `X-Guest-Token` interceptors (`api.js`) and text helpers (`text.js`).
+- **`src/components/`**: Reusable UI components (`admin/`, `bookmarks/`, `dashboard/`, `interview/`, `profile/`, `ProtectedRoute.jsx`, `AdminRoute.jsx`, `Navbar.jsx`, `Footer.jsx`, etc.).
+- **`src/pages/`**: Route-level views (`Landing`, `Login`, `Register`, `OtpVerify`, `ForgotPassword`, `Dashboard`, `Practice`, `Interview`, `Results`, `Bookmarks`, `Profile`, `Admin`).
 
-## Core Pages
+## How Data Flows
 
-1. `Landing.jsx` — Platform overview, live UI preview, and role tracks.
-2. `Login.jsx`, `Register.jsx`, `OtpVerify.jsx`, `ForgotPassword.jsx` — Authentication and OTP flows.
-3. `Dashboard.jsx` — Candidate overview, real 4-pillar rubric averages, and session history.
-4. `Practice.jsx` — Practice studio configuration (supports guest mode up to 5 questions) and PDF resume upload for signed-in users.
-5. `Interview.jsx` — Active interview workbench with character caps, STAR builder, timer, and voice input.
-6. `Results.jsx` — Score summary (`%` + earned/max points), model solutions, bookmarking, and Markdown export.
-7. `Bookmarks.jsx` — Saved questions for quick interview revision.
-8. `Profile.jsx` — Candidate profile details, stats, and password management.
-9. `Admin.jsx` — Role-guarded console with Overview, Users (action menu, details modal, block/revoke), Question Bank, and Settings (including the Guest Interviews toggle).
+```text
+Page / Component -> src/services/* -> src/lib/api.js (Axios + Auth/Guest Headers) -> Server API -> UI State
+```
 
 ## Running Locally
 

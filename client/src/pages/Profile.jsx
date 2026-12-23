@@ -3,7 +3,10 @@ import { User as UserIcon, Bookmark, ShieldCheck, KeyRound, BarChart3, Mail } fr
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
-import api, { apiError } from '../lib/api'
+import { apiError } from '../lib/api'
+import { listInterviews } from '../services/interviewService'
+import { listBookmarks } from '../services/bookmarkService'
+import { updateProfile, changePassword } from '../services/authService'
 import ProfileOverview from '../components/profile/ProfileOverview'
 import ProfileEdit from '../components/profile/ProfileEdit'
 import ProfileSecurity from '../components/profile/ProfileSecurity'
@@ -39,9 +42,9 @@ export default function Profile() {
     let mounted = true
     async function loadStats() {
       try {
-        const [intRes, bmRes] = await Promise.all([api.get('/interviews'), api.get('/bookmarks')])
+        const [intData, bmData] = await Promise.all([listInterviews(), listBookmarks()])
         if (!mounted) return
-        const list = intRes.data?.interviews || []
+        const list = intData?.interviews || []
         const completed = list.filter((i) => i.status === 'completed')
         const scores = completed.map((i) => i.overallScore || 0)
         setStats({
@@ -49,7 +52,7 @@ export default function Profile() {
           totalCompleted: completed.length,
           avgScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
           highestScore: scores.length ? Math.max(...scores) : 0,
-          bookmarksCount: bmRes.data?.bookmarks?.length || 0,
+          bookmarksCount: bmData?.bookmarks?.length || 0,
         })
       } catch {}
     }
@@ -63,7 +66,7 @@ export default function Profile() {
     if (!fullName) return toast.error('First name is required')
     setSavingProfile(true)
     try {
-      await api.patch('/auth/profile', { name: fullName, bio })
+      await updateProfile(fullName, bio)
       toast.success('Profile updated successfully')
       if (refreshUser) await refreshUser()
     } catch (err) {
@@ -80,7 +83,7 @@ export default function Profile() {
     if (newPassword !== confirmPassword) return toast.error('New passwords do not match')
     setSavingPassword(true)
     try {
-      await api.post('/auth/change-password', { currentPassword, newPassword })
+      await changePassword(currentPassword, newPassword)
       toast.success('Password updated successfully')
       setCurrentPassword('')
       setNewPassword('')

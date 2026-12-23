@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { MailCheck, ShieldCheck, Mail, KeyRound, ArrowRight, ArrowLeft } from 'lucide-react'
-import api, { apiError } from '../lib/api'
+import { apiError } from '../lib/api'
+import { verifyOtp, resendOtp } from '../services/authService'
 import { useAuth } from '../context/AuthContext'
 
 export default function OtpVerify() {
@@ -28,7 +29,7 @@ export default function OtpVerify() {
     if (!codeSent) return sendCode()
     setBusy(true)
     try {
-      const { data } = await api.post('/auth/verify-otp', { email, otp })
+      const data = await verifyOtp(email, otp)
       if (!data.token && !data.user) {
         toast.success('Your email is already verified. Please sign in.')
         navigate('/login')
@@ -48,7 +49,7 @@ export default function OtpVerify() {
     if (!email || cooldown > 0) return
     setBusy(true)
     try {
-      const { data } = await api.post('/auth/resend-otp', { email })
+      const data = await resendOtp(email)
       if (data.alreadyVerified) return toast.success('Your email is already verified.')
       setCooldown(data.cooldownSeconds || 60)
       setCodeSent(true)

@@ -1,9 +1,10 @@
 const crypto = require('crypto')
 const Interview = require('../models/interviewModel')
-const User = require('../models/userModel')
 const Resume = require('../models/resumeModel')
 const { getSetting } = require('../utils/settings')
-const { generateQuestions, generateQuiz, evaluateInterview, extractResumeContext, getFastQuestions, generateFollowUpProbe } = require('../services/aiService')
+const { computeScoreMeta } = require('../utils/score')
+const { generateQuestions, generateQuiz, getFastQuestions, generateFollowUpProbe } = require('../services/ai/questionGenerator')
+const { evaluateInterview } = require('../services/ai/answerEvaluator')
 const { MAX_ANSWER_CHARS, MAX_NOTE_CHARS, MAX_SESSION_NOTES_CHARS, sanitizeUntrustedText } = require('../utils/aiSecurity')
 
 const GUEST_TTL_MS = 24 * 60 * 60 * 1000
@@ -18,13 +19,6 @@ async function findAccessibleInterview(req, id) {
   if (!(await guestModeEnabled())) return null
   const token = String(req.get('x-guest-token') || '').trim()
   return token ? Interview.findOne({ _id: id, isGuest: true, guestToken: token }) : null
-}
-
-function computeScoreMeta(questions = []) {
-  if (!Array.isArray(questions) || !questions.length || questions.every((q) => q.score == null)) return null
-  const totalScore = questions.reduce((sum, q) => sum + (Number(q.score) || 0), 0)
-  const maxScore = questions.length * 10
-  return { totalScore, maxScore, percentage: Math.max(0, Math.min(100, Math.round((totalScore / maxScore) * 100))) }
 }
 
 function publicInterview(interview) {
@@ -44,14 +38,6 @@ function publicInterview(interview) {
     if (meta) Object.assign(obj, { totalScore: meta.totalScore, maxScore: meta.maxScore, overallScore: meta.percentage })
   }
   return obj
-}
-
-async function syncUserResume(userId, resumeId, fileName, text) {
-  await Promise.all([
-    Resume.updateMany({ user: userId, ...(resumeId ? { _id: { $ne: resumeId } } : {}) }, { isActive: false }),
-    resumeId ? Resume.findByIdAndUpdate(resumeId, { isActive: true }) : Promise.resolve(),
-    User.findByIdAndUpdate(userId, { activeResume: resumeId || null, resumeFileName: fileName || '', resumeText: text || '' }),
-  ])
 }
 
 async function startInterview(req, res) {
@@ -236,64 +222,6 @@ async function deleteInterview(req, res) {
   res.json({ ok: true })
 }
 
-async function uploadResume(req, res) {
-  if (!req.userId && !(await guestModeEnabled())) {
-    return res.status(403).json({ error: 'Guest interviews are disabled. Please sign in to continue.' })
-  }
-  if (!req.file) return res.status(400).json({ error: 'Please attach a PDF file' })
-
-  const fileHash = crypto.createHash('sha256').update(req.file.buffer).digest('hex')
-  const fileName = req.file.originalname || 'Resume.pdf'
-
-  if (req.userId) {
-    const existing = await Resume.findOne({ user: req.userId, fileHash })
-    if (existing) {
-      await syncUserResume(req.userId, existing._id, existing.fileName, existing.rawText)
-      return res.json({ ok: true, cached: true, fileName: existing.fileName, resumeContext: existing.resumeContext, message: 'Resume already processed. Using saved resume context.' })
-    }
-  }
-
-  let text = ''
-  try {
-    const { extractText, getDocumentProxy } = await import('unpdf')
-    const pdf = await getDocumentProxy(new Uint8Array(req.file.buffer))
-    text = String((await extractText(pdf, { mergePages: true })).text || '').trim()
-  } catch {
-    return res.status(400).json({ error: 'Could not read that PDF. Try another file.' })
-  }
-  if (!text) return res.status(400).json({ error: 'No readable text found in that PDF' })
-
-  const resumeContext = await extractResumeContext(text)
-  if (!req.userId) {
-    return res.json({ ok: true, cached: false, fileName, resumeContext, message: 'Resume parsed for this guest session.' })
-  }
-
-  const doc = await Resume.create({ user: req.userId, fileName, fileHash, rawText: text, resumeContext, isActive: true })
-  await syncUserResume(req.userId, doc._id, fileName, text)
-  return res.status(201).json({ ok: true, cached: false, fileName, resumeContext, message: 'Resume parsed and structured context saved.' })
-}
-
-async function getActiveResume(req, res) {
-  let resume = await Resume.findOne({ user: req.userId, isActive: true }).select('fileName createdAt resumeContext')
-  if (!resume) {
-    resume = await Resume.findOne({ user: req.userId }).sort({ createdAt: -1 }).select('fileName createdAt resumeContext rawText')
-    if (resume) await syncUserResume(req.userId, resume._id, resume.fileName, resume.rawText)
-  }
-  if (!resume) return res.json({ active: false, fileName: '', resumeContext: null })
-
-  return res.json({
-    active: true,
-    fileName: resume.fileName,
-    uploadedAt: resume.createdAt,
-    hasContext: Boolean(resume.resumeContext?.skills?.length || resume.resumeContext?.projects?.length),
-  })
-}
-
-async function removeActiveResume(req, res) {
-  await syncUserResume(req.userId, null, '', '')
-  res.json({ ok: true })
-}
-
 module.exports = {
   startInterview,
   listInterviews,
@@ -301,8 +229,5 @@ module.exports = {
   submitInterview,
   updateNotes,
   deleteInterview,
-  uploadResume,
-  getActiveResume,
-  removeActiveResume,
   probeFollowUp,
 }

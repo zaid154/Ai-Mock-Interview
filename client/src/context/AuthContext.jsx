@@ -1,5 +1,12 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import api from '../lib/api'
+import {
+  getVerificationSettings,
+  getCurrentUser,
+  loginUser,
+  registerUser,
+  completeRegistration as completeRegApi,
+  logoutUser,
+} from '../services/authService'
 
 const AuthContext = createContext(null)
 
@@ -11,7 +18,7 @@ export function AuthProvider({ children }) {
 
   async function refreshVerificationSetting() {
     try {
-      const { data } = await api.get('/auth/verification-settings')
+      const data = await getVerificationSettings()
       const reqVerify = data.requireEmailVerification === true
       setRequireEmailVerification(reqVerify)
       setAllowGuestInterviews(data.allowGuestInterviews === true)
@@ -28,7 +35,7 @@ export function AuthProvider({ children }) {
 
   async function refreshUser() {
     try {
-      const { data } = await api.get('/auth/me')
+      const data = await getCurrentUser()
       if (data?.user) setUser(data.user)
       return data?.user || null
     } catch (err) {
@@ -44,24 +51,23 @@ export function AuthProvider({ children }) {
   }, [])
 
   async function login(email, password) {
-    const { data } = await api.post('/auth/login', { email, password })
+    const data = await loginUser(email, password)
     establishSession(data)
     return data
   }
 
   async function register(name, email, password) {
-    const { data } = await api.post('/auth/register', { name, email, password })
-    return data
+    return registerUser(name, email, password)
   }
 
   async function completeRegistration(registrationToken) {
-    const { data } = await api.post('/auth/complete-registration', { registrationToken })
+    const data = await completeRegApi(registrationToken)
     establishSession(data)
     return data
   }
 
   async function logout() {
-    try { await api.post('/auth/logout') } catch {}
+    await logoutUser()
     localStorage.removeItem('mockmate_token')
     setUser(null)
   }

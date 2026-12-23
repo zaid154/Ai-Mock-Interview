@@ -13,6 +13,7 @@ const {
   MAX_QUESTIONS_PER_SESSION,
 } = require('../utils/aiSecurity')
 const interview = require('../controllers/interviewController')
+const resume = require('../controllers/resumeController')
 
 const router = Router()
 const isDev = process.env.NODE_ENV === 'development' || !process.env.NODE_ENV
@@ -82,9 +83,9 @@ const notesSchema = z.object({
 
 router.post('/', optionalAuth, guestStartLimiter, validate(startSchema), wrap(interview.startInterview))
 router.get('/', requireAuth, wrap(interview.listInterviews))
-router.get('/resume/active', requireAuth, wrap(interview.getActiveResume))
-router.delete('/resume/active', requireAuth, wrap(interview.removeActiveResume))
-router.post('/resume', optionalAuth, guestStartLimiter, upload.single('resume'), wrap(interview.uploadResume))
+router.get('/resume/active', requireAuth, wrap(resume.getActiveResume))
+router.delete('/resume/active', requireAuth, wrap(resume.removeActiveResume))
+router.post('/resume', optionalAuth, guestStartLimiter, upload.single('resume'), wrap(resume.uploadResume))
 router.get('/:id', optionalAuth, wrap(interview.getInterview))
 router.post('/:id/probe', optionalAuth, aiLimiter, validate(probeSchema), wrap(interview.probeFollowUp))
 router.post('/:id/submit', optionalAuth, aiLimiter, validate(submitSchema), wrap(interview.submitInterview))

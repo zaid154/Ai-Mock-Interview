@@ -46,23 +46,25 @@ MockMate AI helps developers practice technical interviews across Frontend, Back
 ## Repository Structure
 
 ```text
-Ai-Mock-Interview/
+MockMate-AI/
 ├── client/                     # Frontend Single Page App (React 18 + Vite)
 │   ├── public/                 # Static assets (logo.png, favicon.png, auth hero images)
 │   ├── src/
 │   │   ├── components/         # Reusable UI & domain components
-│   │   │   ├── admin/          # Admin tabs (OverviewTab, UsersTab, QuestionsTab, SettingsTab, UserModal)
-│   │   │   ├── bookmarks/      # Bookmark question card (BookmarkCard)
+│   │   │   ├── admin/          # OverviewTab, UsersTab, QuestionsTab, SettingsTab, UserModal
+│   │   │   ├── bookmarks/      # BookmarkCard
 │   │   │   ├── dashboard/      # DashboardStats & PracticeForm
 │   │   │   ├── interview/      # InterviewHeader & AnswerEditor
 │   │   │   ├── profile/        # ProfileOverview, ProfileEdit, ProfileSecurity
 │   │   │   ├── AdminRoute.jsx  # Role guard for /admin routes
 │   │   │   └── ProtectedRoute.jsx
 │   │   ├── context/            # AuthContext (user session, login, logout, OTP completion)
-│   │   ├── lib/                # Client utilities (api.js, text.js)
+│   │   ├── data/               # Static presets (practiceTracks.js)
+│   │   ├── lib/                # Axios instance + error helper (api.js) & text utils (text.js)
+│   │   ├── services/           # API call layer per domain (authService, resumeService, interviewService, bookmarkService, adminService)
 │   │   ├── pages/              # Landing, Login, Register, OtpVerify, ForgotPassword, Dashboard, Practice, Interview, Results, Bookmarks, Profile, Admin
 │   │   ├── App.jsx             # Routing switch
-│   │   ├── index.css           # Base styles, shared @layer components (.card, .input, .btn-*), and code block styles
+│   │   ├── index.css           # Tailwind base styles & shared component classes
 │   │   └── main.jsx            # Application mount entry point
 │   ├── index.html              # Vite HTML template
 │   ├── package.json            # Frontend scripts & dependencies
@@ -71,12 +73,19 @@ Ai-Mock-Interview/
 ├── server/                     # Backend REST API (Node.js + Express)
 │   ├── src/
 │   │   ├── config/             # Database connection (db.js) & env loader (env.js)
-│   │   ├── controllers/        # Business logic (auth, interview, bookmark, admin)
+│   │   ├── controllers/        # Request handlers (authController, resumeController, interviewController, bookmarkController, adminController)
 │   │   ├── middleware/         # JWT auth, role/block checks, Zod validation, error handling
 │   │   ├── models/             # Mongoose schemas (User, Interview, Question, Bookmark, Resume, Setting)
-│   │   ├── routes/             # Express routes (auth, interviews, bookmarks, admin)
-│   │   ├── services/           # Gemini AI integration & email delivery service
-│   │   ├── utils/              # AI security, authHelpers (OTP/password), settings, text, and token helpers
+│   │   ├── routes/             # Express routes (authRoutes, interviewRoutes, bookmarkRoutes, adminRoutes)
+│   │   ├── services/
+│   │   │   ├── ai/             # Task-split Gemini AI modules:
+│   │   │   │   ├── geminiClient.js       # Key pool loading, round-robin rotation, 60s cooldown, JSON calls
+│   │   │   │   ├── apiKeyHealth.js       # Key pool status & health-check tests
+│   │   │   │   ├── resumeParser.js       # Resume JSON extraction + keyword fallback
+│   │   │   │   ├── questionGenerator.js  # Interview questions, MCQ quiz, follow-ups & DB fallback
+│   │   │   │   └── answerEvaluator.js    # XML-isolated rubric grading + keyword fallback
+│   │   │   └── emailService.js # Nodemailer / Brevo email delivery
+│   │   ├── utils/              # aiSecurity.js, authHelpers.js, score.js, settings.js, text.js, token.js
 │   │   ├── app.js              # Express app setup & route mounting
 │   │   ├── server.js           # Server entry point & HTTP listener
 │   │   └── seed.js             # Database seeder (questions + env-configured admin)
@@ -87,6 +96,25 @@ Ai-Mock-Interview/
 ├── package.json                # Monorepo orchestrator scripts
 └── README.md                   # Project documentation
 ```
+
+---
+
+## How It Works (End-to-End Flow)
+
+1. **Resume Upload & Parsing:**
+   - User uploads a PDF on `Practice.jsx` → `resumeService.uploadResume(file)` sends it to `POST /api/interviews/resume`.
+   - `resumeController.js` hashes the buffer (`sha256`), extracts text with `unpdf`, and calls `resumeParser.extractResumeContext(text)` (Gemini JSON or keyword fallback).
+   - Structured context is saved in MongoDB (`Resume` + `User.activeResume`) for signed-in users, or returned directly for guest sessions.
+2. **Session Start & Question Generation:**
+   - `Practice.jsx` calls `interviewService.startInterview(payload)` → `POST /api/interviews`.
+   - `interviewController.js` loads the active resume context and calls `questionGenerator.js` (`generateQuestions`, `generateQuiz`, or `getFastQuestions` from MongoDB `Question` bank).
+   - A new `Interview` document is created in MongoDB (`status: 'in_progress'`).
+3. **Live Interview & Follow-Up Probes:**
+   - `Interview.jsx` lets the user type or dictate answers. Requesting a follow-up calls `interviewService.probeFollowUp()` → `POST /api/interviews/:id/probe` → `questionGenerator.generateFollowUpProbe()`.
+4. **Submission & Rubric Grading:**
+   - Submitting calls `interviewService.submitInterview()` → `POST /api/interviews/:id/submit`.
+   - `answerEvaluator.evaluateInterview()` sanitizes answers, wraps them in random XML boundary tags, and grades them via Gemini on the 4-pillar rubric (falling back to keyword scoring if AI is unavailable).
+   - Scores, feedback, and model answers are saved in the `Interview` document and rendered on `Results.jsx`.
 
 ---
 

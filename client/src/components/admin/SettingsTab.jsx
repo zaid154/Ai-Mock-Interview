@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { KeyRound, Mail, Plus, Trash2, Activity, CheckCircle2, AlertCircle } from 'lucide-react'
-import api, { apiError } from '../../lib/api'
+import { apiError } from '../../lib/api'
+import {
+  getAdminSettings,
+  updateAdminSettings,
+  addApiKey,
+  deleteApiKey,
+  testApiKeys,
+  sendTestEmail as sendTestEmailApi,
+} from '../../services/adminService'
 import { useAuth } from '../../context/AuthContext'
 import { useConfirm } from '../ConfirmDialog'
 
@@ -24,15 +32,14 @@ export default function SettingsTab({ refreshKey = 0 }) {
 
   useEffect(() => {
     setLoading(true)
-    api
-      .get('/admin/settings')
-      .then((res) => {
-        setVerifyReq(Boolean(res.data.settings?.verificationRequired))
-        const guest = res.data.settings?.allowGuestInterviews !== false
+    getAdminSettings()
+      .then((data) => {
+        setVerifyReq(Boolean(data.settings?.verificationRequired))
+        const guest = data.settings?.allowGuestInterviews !== false
         setGuestOn(guest)
         setAllowGuestInterviews(guest)
-        setApiKeys(res.data.apiKeys || [])
-        setEmailStatus(res.data.emailStatus || null)
+        setApiKeys(data.apiKeys || [])
+        setEmailStatus(data.emailStatus || null)
       })
       .catch((err) => toast.error(apiError(err, 'Failed to load settings')))
       .finally(() => setLoading(false))
@@ -41,7 +48,7 @@ export default function SettingsTab({ refreshKey = 0 }) {
   async function toggleSetting(key, current, setter, onMsg, offMsg, syncAuth) {
     const next = !current
     try {
-      await api.patch('/admin/settings', { [key]: next })
+      await updateAdminSettings({ [key]: next })
       setter(next)
       if (syncAuth) syncAuth(next)
       toast.success(next ? onMsg : offMsg)
@@ -55,8 +62,8 @@ export default function SettingsTab({ refreshKey = 0 }) {
     if (keyValue.trim().length < 10) return toast.error('Enter a valid Gemini API key.')
     setAddingKey(true)
     try {
-      const res = await api.post('/admin/api-keys', { label: keyLabel.trim(), key: keyValue.trim() })
-      setApiKeys(res.data.apiKeys || [])
+      const data = await addApiKey(keyLabel.trim(), keyValue.trim())
+      setApiKeys(data.apiKeys || [])
       setKeyLabel('')
       setKeyValue('')
       toast.success('API key added to pool')
@@ -71,8 +78,8 @@ export default function SettingsTab({ refreshKey = 0 }) {
     const ok = await confirm({ title: 'Remove API Key', message: `Remove "${item.label}" (${item.maskedKey}) from the key pool?`, confirmText: 'Remove', danger: true })
     if (!ok) return
     try {
-      const res = await api.delete(`/admin/api-keys/${item.dbIndex}`)
-      setApiKeys(res.data.apiKeys || [])
+      const data = await deleteApiKey(item.dbIndex)
+      setApiKeys(data.apiKeys || [])
       toast.success('API key removed')
     } catch (err) {
       toast.error(apiError(err, 'Could not remove API key'))
@@ -82,9 +89,9 @@ export default function SettingsTab({ refreshKey = 0 }) {
   async function testKeys(keyId = null) {
     setTestingKeys(true)
     try {
-      const res = await api.post('/admin/api-keys/test', keyId ? { id: keyId } : {})
+      const data = await testApiKeys(keyId)
       const next = { ...keyChecks }
-      ;(res.data.results || []).forEach((r) => { next[r.id] = r })
+      ;(data.results || []).forEach((r) => { next[r.id] = r })
       setKeyChecks(next)
       toast.success('API key health check finished')
     } catch (err) {
@@ -99,8 +106,8 @@ export default function SettingsTab({ refreshKey = 0 }) {
     if (!testEmail.trim()) return toast.error('Enter a target email address.')
     setSendingEmail(true)
     try {
-      const res = await api.post('/admin/email/test', { email: testEmail.trim() })
-      toast.success(`Test email sent via ${res.data.provider} (${res.data.latencyMs}ms)`)
+      const data = await sendTestEmailApi(testEmail.trim())
+      toast.success(`Test email sent via ${data.provider} (${data.latencyMs}ms)`)
     } catch (err) {
       toast.error(apiError(err, 'Email delivery test failed'))
     } finally {

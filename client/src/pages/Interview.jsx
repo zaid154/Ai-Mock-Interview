@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import api, { apiError } from '../lib/api'
+import { apiError } from '../lib/api'
+import { getInterview, probeFollowUp, submitInterview } from '../services/interviewService'
+import { listBookmarks, toggleBookmark } from '../services/bookmarkService'
 import { normalizePrompt } from '../lib/text'
 import { useAuth } from '../context/AuthContext'
 import InterviewHeader from '../components/interview/InterviewHeader'
@@ -60,10 +62,9 @@ export default function Interview() {
   }, [])
 
   useEffect(() => {
-    api
-      .get(`/interviews/${id}`)
-      .then((res) => {
-        const data = res.data.interview
+    getInterview(id)
+      .then((resData) => {
+        const data = resData.interview
         if (data.status === 'completed') {
           navigate(`/results/${data._id}`, { replace: true })
           return
@@ -84,11 +85,10 @@ export default function Interview() {
       .finally(() => setLoading(false))
 
     if (user) {
-      api
-        .get('/bookmarks')
-        .then((res) => {
+      listBookmarks()
+        .then((resData) => {
           const map = {}
-          ;(res.data.bookmarks || []).forEach((b) => {
+          ;(resData.bookmarks || []).forEach((b) => {
             map[normalizePrompt(b.prompt)] = true
           })
           setBookmarkedMap(map)
@@ -140,7 +140,7 @@ export default function Interview() {
     setBookmarkedMap((prev) => ({ ...prev, [key]: !currentStatus }))
 
     try {
-      const { data } = await api.post('/bookmarks/toggle', {
+      const data = await toggleBookmark({
         prompt,
         role: interview.role,
         category: interview.category || 'General',
@@ -160,7 +160,7 @@ export default function Interview() {
     }
     setProbing(true)
     try {
-      const { data } = await api.post(`/interviews/${id}/probe`, {
+      const data = await probeFollowUp(id, {
         questionIndex: current,
         candidateAnswer: trimmed.slice(0, MAX_ANSWER_CHARS),
       })
@@ -195,7 +195,7 @@ export default function Interview() {
     }))
 
     try {
-      await api.post(`/interviews/${id}/submit`, { answers: payload })
+      await submitInterview(id, payload)
       toast.success('Interview submitted! Generating comprehensive rubric evaluation...')
       navigate(`/results/${id}`)
     } catch (err) {

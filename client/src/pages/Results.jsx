@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import api, { apiError } from '../lib/api'
+import { apiError } from '../lib/api'
+import { getInterview, saveInterviewNotes } from '../services/interviewService'
+import { listBookmarks, toggleBookmark } from '../services/bookmarkService'
 import { normalizePrompt } from '../lib/text'
 import { useAuth } from '../context/AuthContext'
 import ScoreChart from '../components/ScoreChart'
@@ -26,15 +28,15 @@ export default function Results() {
   useEffect(() => {
     async function loadResults() {
       try {
-        const [intRes, bmRes] = await Promise.all([
-          api.get(`/interviews/${id}`),
-          user ? api.get('/bookmarks').catch(() => null) : Promise.resolve(null),
+        const [intData, bmData] = await Promise.all([
+          getInterview(id),
+          user ? listBookmarks().catch(() => null) : Promise.resolve(null),
         ])
-        setInterview(intRes.data.interview)
-        setSessionNotes(intRes.data.interview.notes || '')
+        setInterview(intData.interview)
+        setSessionNotes(intData.interview.notes || '')
 
         const map = {}
-        ;(bmRes?.data?.bookmarks || []).forEach((b) => {
+        ;(bmData?.bookmarks || []).forEach((b) => {
           map[normalizePrompt(b.prompt)] = true
         })
         setBookmarkedMap(map)
@@ -50,7 +52,7 @@ export default function Results() {
   async function handleSaveNotes() {
     setSavingNotes(true)
     try {
-      await api.patch(`/interviews/${id}/notes`, { notes: sessionNotes })
+      await saveInterviewNotes(id, sessionNotes)
       toast.success('Notes saved successfully')
     } catch (err) {
       toast.error(apiError(err, 'Failed to save notes'))
@@ -69,7 +71,7 @@ export default function Results() {
     setBookmarkedMap((prev) => ({ ...prev, [key]: !wasBookmarked }))
 
     try {
-      const { data } = await api.post('/bookmarks/toggle', {
+      const data = await toggleBookmark({
         prompt: q.prompt,
         modelAnswer: q.modelAnswer || q.idealAnswer || '',
         answer: q.answer || '',

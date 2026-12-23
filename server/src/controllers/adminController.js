@@ -7,18 +7,15 @@ const Question = require('../models/questionModel')
 const Setting = require('../models/settingModel')
 const { getSetting } = require('../utils/settings')
 const { escapeRegex } = require('../utils/text')
-const { getKeyPoolStatus, testAllKeyPool, testKeyById } = require('../services/aiService')
+const { computeScoreMeta } = require('../utils/score')
+const { getKeyPoolStatus, testAllKeyPool, testKeyById } = require('../services/ai/apiKeyHealth')
 const { getEmailStatus, testEmailDelivery } = require('../services/emailService')
 
 const isValidId = (id) => mongoose.isValidObjectId(id)
 const asBool = (val) => val === true || val === 'true'
 const setSetting = (key, value) => Setting.findOneAndUpdate({ key }, { value }, { upsert: true, new: true })
 
-function scorePct(questions = []) {
-  if (!Array.isArray(questions) || !questions.length || questions.every((q) => q.score == null)) return null
-  const earned = questions.reduce((sum, q) => sum + (Number(q.score) || 0), 0)
-  return Math.max(0, Math.min(100, Math.round((earned / (questions.length * 10)) * 100)))
-}
+const scorePct = (questions = []) => computeScoreMeta(questions)?.percentage ?? null
 
 function avgScoreOf(list = []) {
   if (!list.length) return 0

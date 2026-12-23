@@ -2,7 +2,16 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import toast from 'react-hot-toast'
 import { Search, MoreVertical, Eye, Shield, ShieldOff, CheckCircle2, XCircle, Ban, LogOut, Trash2 } from 'lucide-react'
-import api, { apiError } from '../../lib/api'
+import { apiError } from '../../lib/api'
+import {
+  listUsers,
+  getUserDetails,
+  setUserVerified,
+  setUserBlocked,
+  forceSignOutUser,
+  setUserRole,
+  deleteUser as removeUserApi,
+} from '../../services/adminService'
 import { useAuth } from '../../context/AuthContext'
 import { useConfirm } from '../ConfirmDialog'
 import UserModal from './UserModal'
@@ -27,8 +36,8 @@ export default function UsersTab({ refreshKey = 0 }) {
     const timer = setTimeout(async () => {
       setLoading(true)
       try {
-        const res = await api.get('/admin/users', { params: { search: search.trim(), role: roleFilter, status: statusFilter } })
-        setUsers(res.data.users || [])
+        const data = await listUsers({ search: search.trim(), role: roleFilter, status: statusFilter })
+        setUsers(data.users || [])
       } catch (err) {
         toast.error(apiError(err, 'Failed to load users'))
       } finally {
@@ -74,8 +83,8 @@ export default function UsersTab({ refreshKey = 0 }) {
     setOpenMenu(null)
     setDetails({ open: true, loading: true, data: null })
     try {
-      const res = await api.get(`/admin/users/${target._id}`)
-      setDetails({ open: true, loading: false, data: res.data })
+      const data = await getUserDetails(target._id)
+      setDetails({ open: true, loading: false, data })
     } catch (err) {
       setDetails({ open: false, loading: false, data: null })
       toast.error(apiError(err, 'Could not load user details'))
@@ -88,7 +97,7 @@ export default function UsersTab({ refreshKey = 0 }) {
     runAction(
       target._id,
       async () => {
-        await api.patch(`/admin/users/${target._id}/verify`, { isVerified: next })
+        await setUserVerified(target._id, next)
         setUsers((prev) => prev.map((u) => (u._id === target._id ? { ...u, isVerified: next } : u)))
         toast.success(next ? 'User marked as verified' : 'User marked as pending verification')
       },
@@ -116,8 +125,8 @@ export default function UsersTab({ refreshKey = 0 }) {
     runAction(
       target._id,
       async () => {
-        const res = await api.patch(`/admin/users/${target._id}/block`, { isBlocked: blocking, reason })
-        const u = res.data.user
+        const data = await setUserBlocked(target._id, blocking, reason)
+        const u = data.user
         setUsers((prev) => prev.map((x) => (x._id === target._id ? { ...x, isBlocked: u.isBlocked, blockedAt: u.blockedAt, blockedReason: u.blockedReason } : x)))
         toast.success(blocking ? 'Account blocked and signed out' : 'Account unblocked')
       },
@@ -131,7 +140,7 @@ export default function UsersTab({ refreshKey = 0 }) {
     runAction(
       target._id,
       async () => {
-        await api.post(`/admin/users/${target._id}/sign-out`)
+        await forceSignOutUser(target._id)
         toast.success(`All sessions revoked for ${target.name}`)
       },
       'Could not revoke sessions'
@@ -152,8 +161,8 @@ export default function UsersTab({ refreshKey = 0 }) {
     runAction(
       target._id,
       async () => {
-        const res = await api.patch(`/admin/users/${target._id}/role`, { role: nextRole })
-        setUsers((prev) => prev.map((u) => (u._id === target._id ? { ...u, role: res.data.user.role } : u)))
+        const data = await setUserRole(target._id, nextRole)
+        setUsers((prev) => prev.map((u) => (u._id === target._id ? { ...u, role: data.user.role } : u)))
         toast.success(`${target.name} is now ${nextRole}`)
       },
       'Could not update role'
@@ -173,7 +182,7 @@ export default function UsersTab({ refreshKey = 0 }) {
     runAction(
       target._id,
       async () => {
-        await api.delete(`/admin/users/${target._id}`)
+        await removeUserApi(target._id)
         setUsers((prev) => prev.filter((u) => u._id !== target._id))
         toast.success('User deleted')
       },

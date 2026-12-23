@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Bookmark, Search, ArrowRight } from 'lucide-react'
-import api, { apiError } from '../lib/api'
+import { apiError } from '../lib/api'
+import { listBookmarks, deleteBookmark } from '../services/bookmarkService'
 import toast from 'react-hot-toast'
 import BookmarkCard from '../components/bookmarks/BookmarkCard'
 
@@ -11,16 +12,15 @@ export default function Bookmarks() {
   const [search, setSearch] = useState('')
 
   useEffect(() => {
-    api
-      .get('/bookmarks')
-      .then((res) => setBookmarks(res.data?.bookmarks || []))
+    listBookmarks()
+      .then((data) => setBookmarks(data?.bookmarks || []))
       .catch((err) => toast.error(apiError(err, 'Could not load bookmarks')))
       .finally(() => setLoading(false))
   }, [])
 
   async function handleDelete(id) {
     try {
-      await api.delete(`/bookmarks/${id}`)
+      await deleteBookmark(id)
       setBookmarks((prev) => prev.filter((b) => b._id !== id))
       toast.success('Question removed from bookmarks')
     } catch (err) {
