@@ -36,21 +36,19 @@ export default function Interview() {
       } else {
         setTabSwitches((count) => {
           if (count > 0) {
-            toast(
-              `⚠️ Tab switch detected (${count}). In a real assessment or proctored test, switching tabs triggers an anti-cheat flag!`,
-              {
-                id: 'tab-switch-warning',
-                duration: 5000,
-                icon: '⚠️',
-                style: {
-                  background: '#fff1f2',
-                  color: '#9f1239',
-                  border: '1px solid #fecdd3',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                },
-              }
-            )
+            toast(`Tab switch detected (${count}). Stay on this tab during an assessment.`, {
+              id: 'tab-switch-warning',
+              position: 'bottom-right',
+              duration: 3500,
+              icon: '⚠️',
+              style: {
+                background: '#fff1f2',
+                color: '#9f1239',
+                border: '1px solid #fecdd3',
+                fontSize: '12px',
+                fontWeight: 600,
+              },
+            })
           }
           return count
         })
