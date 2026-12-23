@@ -216,7 +216,7 @@ export default function Interview() {
   if (!question) return null
 
   return (
-    <main className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col w-full">
+    <main className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex-1 flex flex-col w-full">
       <InterviewHeader
         interview={interview}
         current={current}

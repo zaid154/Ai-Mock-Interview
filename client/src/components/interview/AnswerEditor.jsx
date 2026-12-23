@@ -87,10 +87,10 @@ export default function AnswerEditor({
   const probeText = followUpPrompt || question.followUpPrompt
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start w-full">
-      <div className="col-span-1 lg:col-span-5 space-y-4">
-        <div className="card p-5 sm:p-6 flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start w-full">
+      <div className="col-span-1 lg:col-span-5 space-y-3">
+        <div className="card p-4 sm:p-5 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-blue-600" />
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">Question {current + 1} of {total}</span>
@@ -98,19 +98,19 @@ export default function AnswerEditor({
             <button
               type="button"
               onClick={() => onBookmark(question.prompt)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md border text-[11px] font-medium transition cursor-pointer ${isBookmarked ? 'bg-blue-50 border-blue-300 text-blue-700 font-semibold' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-medium transition cursor-pointer ${isBookmarked ? 'bg-blue-50 border-blue-300 text-blue-700 font-semibold' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
             >
               <Bookmark size={12} fill={isBookmarked ? 'currentColor' : 'none'} />
               <span>{isBookmarked ? 'Bookmarked' : 'Save Question'}</span>
             </button>
           </div>
 
-          <div className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
+          <div className="text-sm sm:text-[15px] font-semibold text-slate-900 leading-relaxed">
             <PromptText text={question.prompt} />
           </div>
 
           {probeText && (
-            <div className="p-3.5 rounded-lg bg-blue-50/80 border border-blue-200/80 flex flex-col gap-1.5">
+            <div className="p-3 rounded-lg bg-blue-50/80 border border-blue-200/80 flex flex-col gap-1">
               <div className="flex items-center gap-1.5 text-blue-700 font-bold text-[11px] uppercase tracking-wider">
                 <MessageSquarePlus size={13} />
                 <span>Interviewer Follow-Up Probe</span>
@@ -120,8 +120,8 @@ export default function AnswerEditor({
           )}
         </div>
 
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600">
-          <div className="flex items-center justify-between mb-1.5">
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600">
+          <div className="flex items-center justify-between mb-1">
             <span className="font-semibold text-slate-800 flex items-center gap-1.5">
               <Target size={13} className="text-blue-600" /> Evaluation Focus
             </span>
@@ -133,16 +133,34 @@ export default function AnswerEditor({
             Focus on real trade-offs, constraints, and measurable impact rather than textbook definitions.
           </p>
           {starGuide && (
-            <div className="mt-2.5 pt-2.5 border-t border-slate-200 space-y-1 text-[11px] text-slate-600">
+            <div className="mt-2 pt-2 border-t border-slate-200 space-y-1 text-[11px] text-slate-600">
               {STAR_FIELDS.map((s) => (
                 <p key={s.key}><strong className="text-slate-800">{s.label.split(' ')[0]}:</strong> {s.placeholder}</p>
               ))}
             </div>
           )}
         </div>
+
+        <div className="card p-3.5">
+          <div className="flex items-center justify-between gap-1.5 mb-1.5">
+            <label htmlFor="workbench-note" className="text-[11px] font-semibold text-slate-700 flex items-center gap-1.5">
+              <Edit3 size={12} className="text-slate-400" /> Private Scratchpad
+            </label>
+            <span className="text-[10px] font-mono text-slate-400">{note.length}/{MAX_NOTE}</span>
+          </div>
+          <textarea
+            id="workbench-note"
+            rows={2}
+            maxLength={MAX_NOTE}
+            value={note}
+            onChange={(e) => onUpdateNote(e.target.value)}
+            placeholder="Jot down quick reminders, trade-offs, or edge cases..."
+            className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:border-blue-500 outline-none resize-none"
+          />
+        </div>
       </div>
 
-      <div className="col-span-1 lg:col-span-7 card p-5 sm:p-6 flex flex-col gap-4">
+      <div className="col-span-1 lg:col-span-7 card p-4 sm:p-5 flex flex-col gap-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3 border-b border-slate-100">
           <div className="inline-flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 self-start">
             {[
@@ -223,7 +241,7 @@ export default function AnswerEditor({
               maxLength={MAX_ANSWER}
               onChange={(e) => onUpdateAnswer(e.target.value)}
               placeholder="Type or voice-dictate your answer... Cover trade-offs, patterns, and edge cases."
-              rows={11}
+              rows={9}
               className="w-full p-3.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-xs sm:text-sm leading-relaxed text-slate-800 bg-slate-50 focus:bg-white resize-y"
             />
             <div className="flex items-center justify-between text-xs text-slate-500 pt-0.5 flex-wrap gap-2">
@@ -241,23 +259,7 @@ export default function AnswerEditor({
           </div>
         )}
 
-        <div className="pt-2 border-t border-slate-100">
-          <div className="flex items-center gap-1.5 mb-1.5">
-            <Edit3 size={12} className="text-slate-400" />
-            <label htmlFor="workbench-note" className="text-[11px] font-semibold text-slate-600">Private Scratchpad / Candidate Notes</label>
-          </div>
-          <input
-            id="workbench-note"
-            type="text"
-            maxLength={MAX_NOTE}
-            value={note}
-            onChange={(e) => onUpdateNote(e.target.value)}
-            placeholder="Jot down quick reminders or edge cases..."
-            className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:border-blue-500 outline-none"
-          />
-        </div>
-
-        <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 mt-1">
+        <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-slate-100">
           <button type="button" onClick={onPrevious} disabled={current === 0} className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-40">
             <ChevronLeft size={14} /><span>Previous</span>
           </button>
