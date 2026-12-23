@@ -61,7 +61,7 @@ export default function Footer() {
               <Link to="/practice?track=Backend%20Developer" className="hover:text-blue-600 transition">Backend &amp; Node.js</Link>
               <Link to="/practice?track=Fullstack%20Developer" className="hover:text-blue-600 transition">Fullstack MERN</Link>
               <Link to="/practice?track=System%20Design%20Architect" className="hover:text-blue-600 transition">System Design</Link>
-              <Link to="/practice?track=Engineering%20Lead" className="hover:text-blue-600 transition">STAR Behavioral</Link>
+              <Link to="/practice?track=Product%20Engineer" className="hover:text-blue-600 transition">Product Engineering</Link>
             </div>
           </div>          <div className="flex flex-col gap-2.5">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-900">Platform</h4>

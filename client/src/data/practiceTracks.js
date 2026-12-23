@@ -62,7 +62,7 @@ export const CURATED_TRACKS = [
     id: 'product',
     title: 'Product Engineering & Design',
     role: 'Product Engineer',
-    topic: 'Product Architecture, UX Trade-offs & Metrics',
+    topic: 'Product Strategy, Metrics & Trade-offs',
     difficulty: 'Intermediate',
     count: 5,
     timer: '0',

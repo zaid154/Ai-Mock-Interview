@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Code2, CheckCircle2, Database, Network, Users, FileText, Mic, Layers } from 'lucide-react'
+import { ArrowRight, Code2, CheckCircle2, Database, Network, Compass, BarChart3, FileText, Mic, Layers } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const TRACKS = [
@@ -49,15 +49,26 @@ const TRACKS = [
     topics: ['Base62 Hashing', 'Redis Cache-Aside', 'Read-Heavy Sharding', 'Rate Limiting'],
   },
   {
-    id: 'behavioral',
-    name: 'Behavioral',
-    icon: Users,
-    role: 'Engineering Lead / Team Member',
-    topic: 'STAR Framework & Conflict Resolution',
-    title: 'Technical Conflict & Project Deadlines',
+    id: 'product',
+    name: 'Product',
+    icon: Compass,
+    role: 'Product Engineer',
+    topic: 'Product Strategy, Metrics & Trade-offs',
+    title: 'Feature Trade-offs & User Metrics',
     question:
-      'Tell me about a time you disagreed with a teammate or lead on an architectural decision. How did you reach agreement?',
-    topics: ['Situation & Task', 'Objective Trade-offs', 'Collaboration', 'Measurable Result'],
+      'You are launching a new collaborative feature with tight latency constraints. Which metrics do you instrument first and what trade-offs do you make?',
+    topics: ['Activation & Retention', 'API Latency Budget', 'Rollout Flags', 'Error Budgets'],
+  },
+  {
+    id: 'data',
+    name: 'Data',
+    icon: BarChart3,
+    role: 'Data Analyst',
+    topic: 'SQL, Data Analysis & Business Intelligence',
+    title: 'Retention Cohorts & Query Tuning',
+    question:
+      'How would you write a SQL query to measure 30-day cohort retention and debug why an aggregation query slowed down 10x?',
+    topics: ['Window Functions', 'Cohort Analysis', 'Composite Indexes', 'Query Plans'],
   },
 ]
 

@@ -109,9 +109,9 @@ export default function Navbar() {
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2.5">
-              <Link to="/login" className="text-xs font-medium text-slate-600 hover:text-slate-900 px-2.5 py-1.5">Sign in</Link>
-              <Link to="/register" className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition">Get Started</Link>
+            <div className="flex items-center gap-2 shrink-0">
+              <Link to="/login" className="text-xs font-medium text-slate-600 hover:text-slate-900 px-2 py-1.5 whitespace-nowrap">Sign in</Link>
+              <Link to="/register" className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition whitespace-nowrap">Get Started</Link>
             </div>
           )}
 

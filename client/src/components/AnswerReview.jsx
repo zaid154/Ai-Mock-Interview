@@ -58,7 +58,7 @@ export default function AnswerReview({ questions = [] }) {
                 <button
                   type="button"
                   onClick={() => toggleReveal(idx)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 transition cursor-pointer print:hidden"
                 >
                   {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                   <span>{isOpen ? 'Hide Ideal Solution' : 'Reveal Recommended Architecture & Solution'}</span>

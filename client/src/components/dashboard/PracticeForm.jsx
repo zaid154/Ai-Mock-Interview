@@ -6,7 +6,7 @@ const ROLES = [
   { short: 'Backend', full: 'Backend Developer', topic: 'Node.js, Express & Microservices' },
   { short: 'Fullstack', full: 'Fullstack Developer', topic: 'MERN Architecture & Performance' },
   { short: 'System Design', full: 'System Design Architect', topic: 'System Design, Scalability & Caching' },
-  { short: 'DevOps', full: 'DevOps & Cloud Engineer', topic: 'Cloud Infrastructure, CI/CD & DevOps' },
+  { short: 'Product', full: 'Product Engineer', topic: 'Product Strategy, Metrics & Trade-offs' },
   { short: 'Data Analyst', full: 'Data Analyst', topic: 'SQL, Data Analysis & Business Intelligence' },
 ]
 
