@@ -12,14 +12,13 @@ MockMate AI helps developers practice technical interviews across Frontend, Back
 
 ## Key Features
 
-- **Adaptive Question Generation:** Generates domain-specific interview scenarios based on chosen roles (Frontend, Backend, MERN, System Design) and experience level.
-- **Speech-to-Text Voice Dictation:** Integrated browser Web Speech recognition allows verbal responses to simulate live technical interviews.
-- **Transparent Rubric Feedback:** Detailed 4-pillar rubric breakdown (Technical Accuracy, Depth & Trade-offs, Structure & Flow, Communication) with server-verified percentage scoring and model answers.
-- **Resume-Tailored Practice:** Optional PDF resume upload extracts candidate tech skills to formulate targeted technical scenarios.
-- **Curated Question Bookmarks:** Save tough technical questions with ideal answers for quick revision before real interviews.
-- **Role-Based Admin Console:** Dedicated `/admin` console for overview metrics, user management (details modal, verify, force sign-out, block/unblock, role changes, delete), fallback question bank management, Gemini API key health checks, email delivery diagnostics, and the Guest Interview Mode toggle.
-- **Guest Interview Mode:** Optional sign-in-free practice (admin-toggleable via `allowGuestInterviews`), capped at 5 questions, supports optional session-scoped PDF resume upload, isolated via `X-Guest-Token`, and auto-deleted after 24 hours by a MongoDB TTL index.
-- **AI Safety & Input Hardening:** Character caps (3,000 chars per answer), Zod validation, per-user AI rate limiting, prompt-injection isolation (`systemInstruction` + nonce XML boundaries), and gibberish short-circuiting.
+- **Adaptive Question Generation:** Generates domain-specific interview scenarios based on chosen tracks (**Frontend**, **Backend**, **Product**, **Data**, Fullstack, System Design) and experience level.
+- **Speech-to-Text Voice Dictation & Code Input:** Integrated browser Web Speech recognition and code-formatted prompts/answers for live technical interviews.
+- **Transparent Rubric Feedback & PDF Scorecards:** 4-pillar rubric breakdown (Technical Accuracy, Depth & Trade-offs, Structure & Flow, Communication) with server-verified scoring, model answers, and print-ready PDF export.
+- **Resume-Tailored Practice:** Optional PDF resume upload (`Multer` + `unpdf`) extracts candidate tech skills to formulate targeted technical scenarios.
+- **Role-Based Admin Console:** Dedicated `/admin` console for overview metrics, user management (details modal, verify, force sign-out, block/unblock, role changes, delete), fallback question bank management, Gemini API key health checks, email delivery diagnostics, and Guest Interview Mode toggle.
+- **Guest Interview Mode:** Optional sign-in-free practice (admin-toggleable via `allowGuestInterviews`), capped at 5 questions, isolated via `X-Guest-Token`, and auto-deleted after 24 hours by a MongoDB TTL index.
+- **AI Safety & Input Hardening:** Character caps (3,000 chars per answer), Zod validation, per-user AI rate limiting, JSON-serialized prompt isolation (`systemInstruction`), and gibberish short-circuiting.
 - **Clean White & Royal Blue Interface:** Responsive, lightweight Tailwind CSS interface.
 
 ---
@@ -52,7 +51,6 @@ MockMate-AI/
 │   ├── src/
 │   │   ├── components/         # Reusable UI & domain components
 │   │   │   ├── admin/          # OverviewTab, UsersTab, QuestionsTab, SettingsTab, UserModal
-│   │   │   ├── bookmarks/      # BookmarkCard
 │   │   │   ├── dashboard/      # DashboardStats & PracticeForm
 │   │   │   ├── interview/      # InterviewHeader & AnswerEditor
 │   │   │   ├── profile/        # ProfileOverview, ProfileEdit, ProfileSecurity
@@ -60,9 +58,8 @@ MockMate-AI/
 │   │   │   └── ProtectedRoute.jsx
 │   │   ├── context/            # AuthContext (user session, login, logout, OTP completion)
 │   │   ├── data/               # Static presets (practiceTracks.js)
-│   │   ├── lib/                # Axios instance + error helper (api.js) & text utils (text.js)
-│   │   ├── services/           # API call layer per domain (authService, resumeService, interviewService, bookmarkService, adminService)
-│   │   ├── pages/              # Landing, Login, Register, OtpVerify, ForgotPassword, Dashboard, Practice, Interview, Results, Bookmarks, Profile, Admin
+│   │   ├── utils/              # Axios client + error helper (api.js) & text utils (text.js)
+│   │   ├── pages/              # Landing, Login, Register, OtpVerify, ForgotPassword, Dashboard, Practice, Interview, Results, Profile, Admin
 │   │   ├── App.jsx             # Routing switch
 │   │   ├── index.css           # Tailwind base styles & shared component classes
 │   │   └── main.jsx            # Application mount entry point
@@ -73,17 +70,17 @@ MockMate-AI/
 ├── server/                     # Backend REST API (Node.js + Express)
 │   ├── src/
 │   │   ├── config/             # Database connection (db.js) & env loader (env.js)
-│   │   ├── controllers/        # Request handlers (authController, resumeController, interviewController, bookmarkController, adminController)
+│   │   ├── controllers/        # Request handlers (authController, resumeController, interviewController, adminController)
 │   │   ├── middleware/         # JWT auth, role/block checks, Zod validation, error handling
-│   │   ├── models/             # Mongoose schemas (User, Interview, Question, Bookmark, Resume, Setting)
-│   │   ├── routes/             # Express routes (authRoutes, interviewRoutes, bookmarkRoutes, adminRoutes)
+│   │   ├── models/             # Mongoose schemas (User, Interview, Question, Resume, Setting)
+│   │   ├── routes/             # Express routes (authRoutes, interviewRoutes, adminRoutes)
 │   │   ├── services/
 │   │   │   ├── ai/             # Task-split Gemini AI modules:
 │   │   │   │   ├── geminiClient.js       # Key pool loading, round-robin rotation, 60s cooldown, JSON calls
 │   │   │   │   ├── apiKeyHealth.js       # Key pool status & health-check tests
 │   │   │   │   ├── resumeParser.js       # Resume JSON extraction + keyword fallback
 │   │   │   │   ├── questionGenerator.js  # Interview questions, MCQ quiz, follow-ups & DB fallback
-│   │   │   │   └── answerEvaluator.js    # XML-isolated rubric grading + keyword fallback
+│   │   │   │   └── answerEvaluator.js    # JSON-isolated rubric grading + keyword fallback
 │   │   │   └── emailService.js # Nodemailer / Brevo email delivery
 │   │   ├── utils/              # aiSecurity.js, authHelpers.js, score.js, settings.js, text.js, token.js
 │   │   ├── app.js              # Express app setup & route mounting
@@ -188,9 +185,6 @@ npm run dev
 | `POST` | `/api/interviews/:id/probe` | Generate follow-up probe (AI rate limited) | Bearer/Cookie or `X-Guest-Token` |
 | `POST` | `/api/interviews/:id/submit` | Submit answers for rubric scoring (AI rate limited) | Bearer/Cookie or `X-Guest-Token` |
 | `PATCH` | `/api/interviews/:id/notes` | Save per-question or session scratchpad notes | Bearer/Cookie or `X-Guest-Token` |
-| `GET` | `/api/bookmarks` | Retrieve saved practice questions | Yes (Bearer/Cookie) |
-| `POST` | `/api/bookmarks/toggle` | Save or remove a question bookmark | Yes (Bearer/Cookie) |
-| `DELETE` | `/api/bookmarks/:id` | Remove question bookmark | Yes (Bearer/Cookie) |
 | `GET` | `/api/admin/overview` | Platform summary metrics (excludes guest sessions) | Yes (Admin) |
 | `GET` | `/api/admin/users` | Search/filter users (role, status) | Yes (Admin) |
 | `GET` | `/api/admin/users/:id` | User details, stats & recent interviews | Yes (Admin) |

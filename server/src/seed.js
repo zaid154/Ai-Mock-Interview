@@ -7,166 +7,141 @@ const Question = require('./models/questionModel')
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/mockmate'
 
 const questions = [
-  // Frontend Engineering
+  // Frontend
   {
-    role: 'Frontend Developer',
+    role: 'Frontend Engineer',
     difficulty: 'easy',
-    prompt: 'In JavaScript, explain how closure scope is preserved in asynchronous event callbacks, and what memory leak risks arise if event listeners on DOM elements are not unbound.',
+    prompt: 'Explain how closures work in JavaScript event callbacks and what causes memory leaks if listeners are not cleaned up.',
   },
   {
-    role: 'Frontend Developer',
-    difficulty: 'easy',
-    prompt: 'Explain the browser rendering pipeline (Layout, Paint, Composite). Which CSS properties trigger layout recalculation (reflow), and which only trigger compositing?',
-  },
-  {
-    role: 'Frontend Developer',
+    role: 'Frontend Engineer',
     difficulty: 'medium',
-    prompt: 'In a React 18 dashboard rendering a live table of 10,000 rows, users report UI lag during input typing. How do you implement virtualization, transition hooks (useTransition), and memoization to keep the main thread responsive?',
+    prompt: 'In a React dashboard rendering thousands of rows, how do you use virtualization, useTransition, and memoization to avoid UI lag?',
   },
   {
-    role: 'Frontend Developer',
-    difficulty: 'medium',
-    prompt: 'Explain the hydration mismatch issue in Next.js or server-rendered React applications. How does the client reconcile server-rendered HTML with client state, and how do you debug hydration errors?',
-  },
-  {
-    role: 'Frontend Developer',
+    role: 'Frontend Engineer',
     difficulty: 'hard',
-    prompt: 'A production React single-page app shows monotonically increasing memory usage in Chrome DevTools over a 30-minute session. Walk through your step-by-step diagnostic workflow using Heap Snapshots to identify detached DOM nodes.',
-  },
-  {
-    role: 'Frontend Developer',
-    difficulty: 'hard',
-    prompt: 'Design a resilient micro-frontend architecture for an enterprise portal where Team A deploys React and Team B deploys Vue. How do you isolate styles, share authentication state, and handle cross-app client routing?',
+    prompt: 'Walk through how you diagnose detached DOM nodes and increasing memory usage in a React SPA using Chrome DevTools.',
   },
 
-  // Backend Systems
+  // Backend
   {
     role: 'Backend Developer',
     difficulty: 'easy',
-    prompt: 'In RESTful API design, compare the idempotency guarantees of PUT, POST, and PATCH. Why is PUT required to be idempotent while PATCH is not strictly guaranteed to be?',
-  },
-  {
-    role: 'Backend Developer',
-    difficulty: 'easy',
-    prompt: 'How do B-tree indexes improve database read performance, and what are the exact write amplification trade-offs on high-frequency INSERT workloads?',
+    prompt: 'Compare PUT, POST, and PATCH in REST APIs, and explain why PUT must be idempotent.',
   },
   {
     role: 'Backend Developer',
     difficulty: 'medium',
-    prompt: 'Explain the Node.js event loop phases (Timers, Pending Callbacks, Poll, Check, Close). What happens when a CPU-intensive cryptographic calculation blocks the Poll phase, and how do you offload it using Worker Threads?',
-  },
-  {
-    role: 'Backend Developer',
-    difficulty: 'medium',
-    prompt: 'Design an idempotent payment webhook receiver in Express.js that receives duplicated charge notifications from Stripe. How do you ensure exactly-once database writes using Redis distributed locks and unique constraint idempotency keys?',
+    prompt: 'How do you design an idempotent payment webhook receiver in Express.js so duplicate webhook events never double-process an order?',
   },
   {
     role: 'Backend Developer',
     difficulty: 'hard',
-    prompt: 'A PostgreSQL query latency suddenly regressed from 25ms to 3.5s under peak load. Walk through how you interpret an EXPLAIN (ANALYZE, BUFFERS) execution plan, identify sequential scans, and remediate using compound indexes.',
-  },
-  {
-    role: 'Backend Developer',
-    difficulty: 'hard',
-    prompt: 'How would you design a distributed sliding-window rate limiter in Node.js using Redis sorted sets (ZSET)? Explain how you prevent race conditions between checking window limits and adding timestamps.',
+    prompt: 'A database query suddenly jumped from 25ms to 3s under load. How do you inspect the query plan and fix it with compound indexes?',
   },
 
-  // Full Stack Systems
+  // Fullstack
   {
-    role: 'Full Stack Developer',
+    role: 'Fullstack Developer',
     difficulty: 'easy',
-    prompt: 'Trace the complete lifecycle of an HTTPS request from the browser address bar to page rendering, detailing DNS resolution, TCP handshake, TLS 1.3 negotiation, and HTTP/2 multiplexing.',
+    prompt: 'What triggers a CORS preflight OPTIONS request, and how do you safely configure CORS with cookies or credentials?',
   },
   {
-    role: 'Full Stack Developer',
-    difficulty: 'easy',
-    prompt: 'Explain Cross-Origin Resource Sharing (CORS). What conditions trigger a CORS preflight OPTIONS request, and how do you securely configure headers for an API with authenticated credentials?',
-  },
-  {
-    role: 'Full Stack Developer',
+    role: 'Fullstack Developer',
     difficulty: 'medium',
-    prompt: 'Architect a secure JWT authentication pipeline with short-lived access tokens (15 mins) and long-lived refresh tokens (7 days). How do you store them securely against XSS/CSRF and implement immediate token revocation using Redis deny-lists?',
+    prompt: 'Design a JWT auth flow with short-lived access tokens, refresh tokens, and immediate session revocation.',
   },
   {
-    role: 'Full Stack Developer',
-    difficulty: 'medium',
-    prompt: 'Compare WebSockets vs. Server-Sent Events (SSE) for a real-time trading price dashboard. Which protocol offers better automatic reconnection, proxy traversal, and throughput characteristics?',
-  },
-  {
-    role: 'Full Stack Developer',
+    role: 'Fullstack Developer',
     difficulty: 'hard',
-    prompt: 'Design a scalable URL shortener service (like Bitly) handling 100M daily writes and 1B daily reads. Detail your database partitioning key, base62 encoding vs hash collisions, and multi-tier cache eviction strategy.',
+    prompt: 'How would you debug and fix a slow full-stack dashboard endpoint taking over 3 seconds end-to-end?',
   },
 
-  // System Design & Architecture
+  // System Design
   {
-    role: 'System Design',
+    role: 'System Design Architect',
     difficulty: 'medium',
-    prompt: 'Compare Cache-Aside, Write-Through, and Write-Behind caching patterns with Redis. What strategies prevent cache stampede (thundering herd) and cache penetration when hot keys expire?',
-  },
-  {
-    role: 'System Design',
-    difficulty: 'hard',
-    prompt: 'Design a distributed task scheduler (like BullMQ/Celery) that guarantees at-least-once execution across 50 worker pods. How do you handle worker crashes mid-task, leader election for cron triggers, and partition tolerance?',
+    prompt: 'Compare Cache-Aside, Write-Through, and Write-Behind caching with Redis, and explain how to prevent cache stampedes.',
   },
 
-  // Behavioral & Engineering Leadership
+  // Product
   {
-    role: 'Behavioral',
+    role: 'Product Engineer',
     difficulty: 'easy',
-    prompt: 'Describe an engineering project where you had to evaluate trade-offs between delivery speed and technical debt. How did you prioritize what to ship versus what to refactor?',
+    prompt: 'When shipping a new user-facing feature under tight deadlines, how do you balance speed, observability, and edge-case handling?',
   },
   {
-    role: 'Behavioral',
+    role: 'Product Engineer',
     difficulty: 'medium',
-    prompt: 'Describe a technical disagreement you had with a senior team member regarding architectural choices (e.g., microservices vs monolith, or SQL vs NoSQL). How did you evaluate trade-offs objectively to reach consensus?',
+    prompt: 'You are launching a collaborative feature with strict latency limits. Which product metrics do you instrument first and what trade-offs do you make?',
+  },
+
+  // Data
+  {
+    role: 'Data Analyst',
+    difficulty: 'easy',
+    prompt: 'Explain the difference between WHERE and HAVING in SQL, and when to use window functions instead of GROUP BY.',
+  },
+  {
+    role: 'Data Analyst',
+    difficulty: 'medium',
+    prompt: 'How would you write a SQL query to measure 30-day cohort retention and optimize it for millions of event rows?',
   },
 ]
 
 async function seed() {
   try {
     await mongoose.connect(MONGODB_URI)
-    console.log(`Connected to MongoDB: ${MONGODB_URI}`)
+    console.log('Connected to MongoDB')
 
-    // 1. Seed fallback questions
-    for (const q of questions) {
-      await Question.updateOne(
-        { role: q.role, difficulty: q.difficulty, prompt: q.prompt },
-        { $setOnInsert: q },
-        { upsert: true }
-      )
-    }
+    // 1. Replace fallback question bank with clean aligned questions
+    await Question.deleteMany({})
+    await Question.insertMany(questions)
     console.log(`Fallback questions seeded (${questions.length} total).`)
 
-    // 2. Seed admin account from environment variables only (no hardcoded password).
+    // 2. Remove any temporary audit/test users
+    const cleaned = await User.deleteMany({ email: /^test_(audit|revoke)_\d+@example\.com$/i })
+    if (cleaned.deletedCount) console.log(`Removed ${cleaned.deletedCount} temporary test user(s).`)
+
+    // 3. Seed single admin from env vars (no hardcoded password in git)
     const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
     const adminPassword = process.env.ADMIN_PASSWORD || ''
-    const adminName = (process.env.ADMIN_NAME || 'Admin').trim()
+    const adminName = (process.env.ADMIN_NAME || 'Mohd Zaid').trim()
 
     if (!adminEmail || !adminPassword) {
-      console.log('Skipping admin account seed (set ADMIN_EMAIL and ADMIN_PASSWORD in server/.env to seed one).')
-      console.log('Database seeding completed successfully.')
+      console.log('Skipping admin seed (set ADMIN_EMAIL and ADMIN_PASSWORD to seed admin).')
       process.exit(0)
     }
 
-    const existingAdmin = await User.findOne({ email: adminEmail })
-    const salt = await bcrypt.genSalt(10)
-    const passwordHash = await bcrypt.hash(adminPassword, salt)
+    // Ensure only this email has admin role
+    await User.updateMany({ role: 'admin', email: { $ne: adminEmail } }, { $set: { role: 'user' } })
 
-    if (!existingAdmin) {
+    const passwordHash = await bcrypt.hash(adminPassword, 10)
+    const existing = await User.findOne({ email: adminEmail })
+
+    if (!existing) {
       await User.create({
         name: adminName,
         email: adminEmail,
         passwordHash,
         role: 'admin',
+        isVerified: true,
         isEmailVerified: true,
+        registrationCompleted: true,
         verifiedAt: new Date(),
       })
       console.log(`Admin account created: ${adminEmail}`)
     } else {
-      existingAdmin.passwordHash = passwordHash
-      existingAdmin.isEmailVerified = true
-      await existingAdmin.save()
+      existing.name = adminName
+      existing.passwordHash = passwordHash
+      existing.role = 'admin'
+      existing.isVerified = true
+      existing.isEmailVerified = true
+      existing.registrationCompleted = true
+      existing.isBlocked = false
+      existing.verifiedAt = existing.verifiedAt || new Date()
+      await existing.save()
       console.log(`Admin account updated: ${adminEmail}`)
     }
 
