@@ -22,7 +22,6 @@ export default function ProfileEdit({
       </div>
 
       <form onSubmit={onSaveProfile} className="flex flex-col gap-5 max-w-2xl">
-        {/* Name Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="profile-first-name" className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -54,7 +53,6 @@ export default function ProfileEdit({
           </div>
         </div>
 
-        {/* Bio & Target Roles */}
         <div>
           <label htmlFor="profile-bio" className="block text-xs font-semibold text-slate-700 mb-1.5">
             Bio &amp; Target Roles
@@ -72,7 +70,6 @@ export default function ProfileEdit({
           </span>
         </div>
 
-        {/* Action Button */}
         <div className="pt-4 border-t border-slate-100 flex items-center justify-start">
           <button
             type="submit"

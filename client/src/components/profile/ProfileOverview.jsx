@@ -19,7 +19,6 @@ function StatTile({ icon: Icon, label, value, colorClass }) {
 export default function ProfileOverview({ stats, bio, onEditBio }) {
   return (
     <div className="flex flex-col gap-6">
-      {/* 4 Stat Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatTile icon={BarChart3} label="Total Sessions" value={stats.totalSessions} />
         <StatTile icon={CheckCircle2} label="Completed" value={stats.totalCompleted} />
@@ -27,7 +26,6 @@ export default function ProfileOverview({ stats, bio, onEditBio }) {
         <StatTile icon={TrendingUp} label="Highest Score" value={`${stats.highestScore}%`} colorClass="text-blue-600" />
       </div>
 
-      {/* About Panel */}
       <div className="card p-6 sm:p-8">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-base font-bold text-slate-900">

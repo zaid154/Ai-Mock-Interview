@@ -13,24 +13,17 @@ const INJECTION_CHECKS = [
   { id: 'fake_system_tag', phrases: ['<system', '</system', '<assistant', '</assistant', '<developer', '<instructions', '[system]', '[inst]'] },
 ]
 
+// Clean user text: normalize newlines, strip invisible ASCII control chars, limit length
 function sanitizeUntrustedText(raw, maxLen = MAX_ANSWER_CHARS) {
-  const cleaned = String(raw ?? '')
+  return String(raw ?? '')
     .replace(/\r\n?/g, '\n')
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
-    .replace(/\n{4,}/g, '\n\n\n')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '') // Strip non-printable control chars
+    .replace(/\n{4,}/g, '\n\n\n') // Collapse 4+ consecutive blank lines
     .trim()
-  return cleaned.length > maxLen ? cleaned.slice(0, maxLen) : cleaned
+    .slice(0, maxLen)
 }
 
-function escapeXmlBoundary(text) {
-  return String(text ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('＜', '&lt;')
-    .replaceAll('＞', '&gt;')
-}
-
+// Check if an answer contains common prompt-injection phrases
 function detectPromptInjection(text) {
   const normalized = String(text ?? '').toLowerCase().replace(/\s+/g, ' ').trim()
   if (!normalized) return { suspicious: false, reasons: [] }
@@ -38,11 +31,12 @@ function detectPromptInjection(text) {
   return { suspicious: reasons.length > 0, reasons }
 }
 
+// Skip AI grading if the answer is empty, too short, or obvious gibberish
 function isLowSignalAnswer(text) {
   const s = String(text ?? '').trim()
-  if (s.length < 3 || (s.match(/[a-z0-9]/gi) || []).length < 2) return true
-  if (/(.)\1{11,}/.test(s)) return true
-  if (!s.includes(' ') && s.length >= 8 && !/[aeiou]/i.test(s) && !/[=(){}[\];:<>/]/.test(s)) return true
+  if (s.length < 3 || (s.match(/[a-z0-9]/gi) || []).length < 2) return true // Too short or no letters/digits
+  if (/(.)\1{11,}/.test(s)) return true // Same character repeated 12+ times (e.g. "aaaaaaaaaaaa")
+  if (!s.includes(' ') && s.length >= 8 && !/[aeiou]/i.test(s) && !/[=(){}[\];:<>/]/.test(s)) return true // Single random consonant mash
   return false
 }
 
@@ -54,7 +48,6 @@ module.exports = {
   MAX_PROMPT_CHARS,
   MAX_QUESTIONS_PER_SESSION,
   sanitizeUntrustedText,
-  escapeXmlBoundary,
   detectPromptInjection,
   isLowSignalAnswer,
 }

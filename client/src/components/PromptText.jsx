@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Code2, Copy, Check } from 'lucide-react'
-import { formatGeneratedText } from '../lib/text'
+import { formatGeneratedText } from '../utils/text'
 
 export function parsePromptBlocks(rawText) {
   const normalized = formatGeneratedText(rawText)

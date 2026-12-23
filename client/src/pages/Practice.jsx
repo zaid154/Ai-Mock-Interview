@@ -1,11 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { apiError } from '../lib/api'
+import api, { apiError } from '../utils/api'
 import { useAuth } from '../context/AuthContext'
 import { CURATED_TRACKS, DIFFICULTY_MAP } from '../data/practiceTracks'
-import { getActiveResume, uploadResume, removeActiveResume } from '../services/resumeService'
-import { startInterview } from '../services/interviewService'
 import PracticeForm from '../components/dashboard/PracticeForm'
 
 export default function Practice() {
@@ -45,8 +43,9 @@ export default function Practice() {
     }
 
     let mounted = true
-    getActiveResume()
-      .then((data) => {
+    api
+      .get('/interviews/resume/active')
+      .then(({ data }) => {
         if (mounted && data?.active && data?.fileName) {
           setResumeFileName(data.fileName)
           if (typeof setUser === 'function') {
@@ -80,9 +79,14 @@ export default function Practice() {
       return toast.error('File size must be under 5 MB')
     }
 
+    const form = new FormData()
+    form.append('resume', file)
+
     const loadingToast = toast.loading('Parsing resume...')
     try {
-      const data = await uploadResume(file)
+      const { data } = await api.post('/interviews/resume', form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
       const finalFileName = data.fileName || file.name
       setResumeFileName(finalFileName)
       if (!user) {
@@ -105,7 +109,7 @@ export default function Practice() {
       return toast.success('Resume removed')
     }
     try {
-      await removeActiveResume()
+      await api.delete('/interviews/resume/active')
       setResumeFileName('')
       if (typeof setUser === 'function') {
         setUser((prev) => (prev ? { ...prev, resumeFileName: '', hasResume: false } : prev))
@@ -133,7 +137,7 @@ export default function Practice() {
     cancelRef.current = false
 
     try {
-      const data = await startInterview({
+      const { data } = await api.post('/interviews', {
         role: targetRole,
         category: finalTopic,
         experience: targetDiff,
@@ -162,7 +166,6 @@ export default function Practice() {
 
   return (
     <main className="max-w-4xl mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col w-full">
-      {/* Clean Page Title */}
       <div className="mb-4">
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
           Practice Studio
@@ -172,7 +175,6 @@ export default function Practice() {
         </p>
       </div>
 
-      {/* Main Studio Setup Form */}
       <PracticeForm
         role={role}
         setRole={setRole}

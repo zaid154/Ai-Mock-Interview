@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { apiError } from '../lib/api'
-import { getInterview, saveInterviewNotes } from '../services/interviewService'
-import { listBookmarks, toggleBookmark } from '../services/bookmarkService'
-import { normalizePrompt } from '../lib/text'
+import api, { apiError } from '../utils/api'
+import { normalizePrompt } from '../utils/text'
 import { useAuth } from '../context/AuthContext'
 import ScoreChart from '../components/ScoreChart'
 import AnswerReview from '../components/AnswerReview'
@@ -28,15 +26,15 @@ export default function Results() {
   useEffect(() => {
     async function loadResults() {
       try {
-        const [intData, bmData] = await Promise.all([
-          getInterview(id),
-          user ? listBookmarks().catch(() => null) : Promise.resolve(null),
+        const [intRes, bmRes] = await Promise.all([
+          api.get(`/interviews/${id}`),
+          user ? api.get('/bookmarks').catch(() => null) : Promise.resolve(null),
         ])
-        setInterview(intData.interview)
-        setSessionNotes(intData.interview.notes || '')
+        setInterview(intRes.data.interview)
+        setSessionNotes(intRes.data.interview.notes || '')
 
         const map = {}
-        ;(bmData?.bookmarks || []).forEach((b) => {
+        ;(bmRes?.data?.bookmarks || []).forEach((b) => {
           map[normalizePrompt(b.prompt)] = true
         })
         setBookmarkedMap(map)
@@ -52,7 +50,7 @@ export default function Results() {
   async function handleSaveNotes() {
     setSavingNotes(true)
     try {
-      await saveInterviewNotes(id, sessionNotes)
+      await api.patch(`/interviews/${id}/notes`, { notes: sessionNotes })
       toast.success('Notes saved successfully')
     } catch (err) {
       toast.error(apiError(err, 'Failed to save notes'))
@@ -71,7 +69,7 @@ export default function Results() {
     setBookmarkedMap((prev) => ({ ...prev, [key]: !wasBookmarked }))
 
     try {
-      const data = await toggleBookmark({
+      const { data } = await api.post('/bookmarks/toggle', {
         prompt: q.prompt,
         modelAnswer: q.modelAnswer || q.idealAnswer || '',
         answer: q.answer || '',

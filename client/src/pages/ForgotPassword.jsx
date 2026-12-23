@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { apiError } from '../lib/api'
-import { forgotPassword, resetPassword } from '../services/authService'
+import api, { apiError } from '../utils/api'
 
 export default function ForgotPassword() {
   const navigate = useNavigate()
@@ -23,7 +22,7 @@ export default function ForgotPassword() {
     setBusy(true)
     try {
       if (step === 1) {
-        const data = await forgotPassword(form.email)
+        const { data } = await api.post('/auth/forgot-password', { email: form.email })
         const fallbackCode = data.devCode || data.devOtp
         if (fallbackCode) {
           toast.success(`Reset code: ${fallbackCode}`, { duration: 10000 })
@@ -32,7 +31,7 @@ export default function ForgotPassword() {
         }
         setStep(2)
       } else {
-        await resetPassword({
+        await api.post('/auth/reset-password', {
           email: form.email,
           otp: form.otp,
           newPassword: form.newPassword,

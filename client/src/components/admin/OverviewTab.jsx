@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Users, ClipboardCheck, TrendingUp, BookOpen } from 'lucide-react'
-import { apiError } from '../../lib/api'
-import { getAdminOverview } from '../../services/adminService'
+import api, { apiError } from '../../utils/api'
 
 const formatDate = (val) =>
   val ? new Date(val).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '-'
@@ -13,8 +12,9 @@ export default function OverviewTab({ onNavigateTab, refreshKey = 0 }) {
 
   useEffect(() => {
     setLoading(true)
-    getAdminOverview()
-      .then((resData) => setData(resData))
+    api
+      .get('/admin/overview')
+      .then((res) => setData(res.data))
       .catch((err) => toast.error(apiError(err, 'Could not load admin overview')))
       .finally(() => setLoading(false))
   }, [refreshKey])

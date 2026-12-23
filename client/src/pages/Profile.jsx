@@ -3,10 +3,7 @@ import { User as UserIcon, Bookmark, ShieldCheck, KeyRound, BarChart3, Mail } fr
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
-import { apiError } from '../lib/api'
-import { listInterviews } from '../services/interviewService'
-import { listBookmarks } from '../services/bookmarkService'
-import { updateProfile, changePassword } from '../services/authService'
+import api, { apiError } from '../utils/api'
 import ProfileOverview from '../components/profile/ProfileOverview'
 import ProfileEdit from '../components/profile/ProfileEdit'
 import ProfileSecurity from '../components/profile/ProfileSecurity'
@@ -42,9 +39,9 @@ export default function Profile() {
     let mounted = true
     async function loadStats() {
       try {
-        const [intData, bmData] = await Promise.all([listInterviews(), listBookmarks()])
+        const [intRes, bmRes] = await Promise.all([api.get('/interviews'), api.get('/bookmarks')])
         if (!mounted) return
-        const list = intData?.interviews || []
+        const list = intRes.data?.interviews || []
         const completed = list.filter((i) => i.status === 'completed')
         const scores = completed.map((i) => i.overallScore || 0)
         setStats({
@@ -52,7 +49,7 @@ export default function Profile() {
           totalCompleted: completed.length,
           avgScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
           highestScore: scores.length ? Math.max(...scores) : 0,
-          bookmarksCount: bmData?.bookmarks?.length || 0,
+          bookmarksCount: bmRes.data?.bookmarks?.length || 0,
         })
       } catch {}
     }
@@ -66,7 +63,7 @@ export default function Profile() {
     if (!fullName) return toast.error('First name is required')
     setSavingProfile(true)
     try {
-      await updateProfile(fullName, bio)
+      await api.patch('/auth/profile', { name: fullName, bio })
       toast.success('Profile updated successfully')
       if (refreshUser) await refreshUser()
     } catch (err) {
@@ -83,7 +80,7 @@ export default function Profile() {
     if (newPassword !== confirmPassword) return toast.error('New passwords do not match')
     setSavingPassword(true)
     try {
-      await changePassword(currentPassword, newPassword)
+      await api.post('/auth/change-password', { currentPassword, newPassword })
       toast.success('Password updated successfully')
       setCurrentPassword('')
       setNewPassword('')
@@ -97,7 +94,6 @@ export default function Profile() {
 
   return (
     <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 flex-1 flex flex-col w-full">
-      {/* -- Page Header -- */}
       <div className="pb-6 border-b border-slate-200">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -135,7 +131,6 @@ export default function Profile() {
           </div>
         </div>
 
-        {/* -- Flat Horizontal Nav Tabs (Vercel / GitHub style) -- */}
         <nav className="flex items-center gap-6 mt-6 -mb-[1px]" aria-label="Settings Tabs">
           {TABS.map((tab) => {
             const Icon = tab.icon
@@ -159,7 +154,6 @@ export default function Profile() {
         </nav>
       </div>
 
-      {/* -- Tab Content Area -- */}
       <div className="pt-6">
         {activeTab === 'overview' && (
           <ProfileOverview

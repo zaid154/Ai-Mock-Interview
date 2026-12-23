@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Plus, Trash2, Search } from 'lucide-react'
-import { apiError } from '../../lib/api'
-import { listQuestions, createQuestion, deleteQuestion as removeQuestionApi } from '../../services/adminService'
+import api, { apiError } from '../../utils/api'
 import { useConfirm } from '../ConfirmDialog'
 
 const DIFF_STYLE = {
@@ -26,8 +25,8 @@ export default function QuestionsTab({ refreshKey = 0 }) {
     const timer = setTimeout(async () => {
       setLoading(true)
       try {
-        const data = await listQuestions({ search: search.trim(), difficulty: diffFilter })
-        setQuestions(data.questions || [])
+        const res = await api.get('/admin/questions', { params: { search: search.trim(), difficulty: diffFilter } })
+        setQuestions(res.data.questions || [])
       } catch (err) {
         toast.error(apiError(err, 'Failed to load questions'))
       } finally {
@@ -42,8 +41,8 @@ export default function QuestionsTab({ refreshKey = 0 }) {
     if (!role.trim() || prompt.trim().length < 10) return toast.error('Enter a role and a question of at least 10 characters.')
     setSaving(true)
     try {
-      const data = await createQuestion({ role, difficulty, prompt })
-      setQuestions((prev) => [data.question, ...prev])
+      const res = await api.post('/admin/questions', { role, difficulty, prompt })
+      setQuestions((prev) => [res.data.question, ...prev])
       setPrompt('')
       toast.success('Question added to fallback bank')
     } catch (err) {
@@ -57,7 +56,7 @@ export default function QuestionsTab({ refreshKey = 0 }) {
     const ok = await confirm({ title: 'Delete Question', message: 'Remove this question from the fallback bank?', confirmText: 'Delete', danger: true })
     if (!ok) return
     try {
-      await removeQuestionApi(item._id)
+      await api.delete(`/admin/questions/${item._id}`)
       setQuestions((prev) => prev.filter((q) => q._id !== item._id))
       toast.success('Question removed')
     } catch (err) {

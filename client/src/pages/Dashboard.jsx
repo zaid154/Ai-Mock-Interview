@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { apiError } from '../lib/api'
-import { listInterviews, deleteInterview } from '../services/interviewService'
+import api, { apiError } from '../utils/api'
 import { useAuth } from '../context/AuthContext'
 import { useConfirm } from '../components/ConfirmDialog'
 import DashboardStats from '../components/dashboard/DashboardStats'
@@ -23,7 +22,7 @@ export default function Dashboard() {
 
   async function fetchSessions() {
     try {
-      const data = await listInterviews()
+      const { data } = await api.get('/interviews')
       setSessions(data.interviews || data.sessions || [])
       setRubricAverages(data.rubricAverages || null)
     } catch (err) {
@@ -43,7 +42,7 @@ export default function Dashboard() {
     })
     if (!ok) return
     try {
-      await deleteInterview(id)
+      await api.delete(`/interviews/${id}`)
       setSessions((prev) => prev.filter((s) => s._id !== id))
       toast.success('Session removed')
     } catch (err) {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Bookmark, ChevronDown, ChevronUp, Lightbulb, CheckCircle2 } from 'lucide-react'
-import { normalizePrompt } from '../lib/text'
+import { normalizePrompt } from '../utils/text'
 import PromptText from './PromptText'
 
 export default function AnswerReview({

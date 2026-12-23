@@ -18,7 +18,6 @@ export default function Admin() {
 
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1 flex flex-col w-full gap-5">
-      {/* Page Header & Tabs */}
       <div className="card overflow-hidden">
         <div className="px-5 pt-5 pb-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
@@ -44,7 +43,6 @@ export default function Admin() {
           </button>
         </div>
 
-        {/* Clean Underline Tabs (matches Profile page, no visible scrollbar) */}
         <nav
           className="px-5 sm:px-6 border-t border-slate-100 flex items-center gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="tablist"
@@ -74,7 +72,6 @@ export default function Admin() {
         </nav>
       </div>
 
-      {/* Active Tab Content */}
       {activeTab === 'overview' && (
         <OverviewTab onNavigateTab={setActiveTab} refreshKey={refreshKey} />
       )}

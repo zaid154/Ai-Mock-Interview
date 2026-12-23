@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, Navigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
-import { apiError } from '../lib/api'
+import { apiError } from '../utils/api'
 
 export default function Register() {
   const { user, register } = useAuth()

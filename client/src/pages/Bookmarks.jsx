@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Bookmark, Search, ArrowRight } from 'lucide-react'
-import { apiError } from '../lib/api'
-import { listBookmarks, deleteBookmark } from '../services/bookmarkService'
+import api, { apiError } from '../utils/api'
 import toast from 'react-hot-toast'
 import BookmarkCard from '../components/bookmarks/BookmarkCard'
 
@@ -12,15 +11,16 @@ export default function Bookmarks() {
   const [search, setSearch] = useState('')
 
   useEffect(() => {
-    listBookmarks()
-      .then((data) => setBookmarks(data?.bookmarks || []))
+    api
+      .get('/bookmarks')
+      .then((res) => setBookmarks(res.data?.bookmarks || []))
       .catch((err) => toast.error(apiError(err, 'Could not load bookmarks')))
       .finally(() => setLoading(false))
   }, [])
 
   async function handleDelete(id) {
     try {
-      await deleteBookmark(id)
+      await api.delete(`/bookmarks/${id}`)
       setBookmarks((prev) => prev.filter((b) => b._id !== id))
       toast.success('Question removed from bookmarks')
     } catch (err) {
@@ -37,7 +37,6 @@ export default function Bookmarks() {
 
   return (
     <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1 flex flex-col w-full">
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 pb-6 border-b border-slate-200">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 mb-1">

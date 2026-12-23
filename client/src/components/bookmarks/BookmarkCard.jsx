@@ -7,7 +7,6 @@ export default function BookmarkCard({ bookmark: b, onDelete }) {
 
   return (
     <div className="card p-5 hover:border-slate-300 transition flex flex-col gap-3">
-      {/* Top Meta Bar */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
@@ -31,12 +30,10 @@ export default function BookmarkCard({ bookmark: b, onDelete }) {
         </button>
       </div>
 
-      {/* Question Prompt */}
       <div className="font-semibold text-slate-900 text-sm leading-relaxed">
         {b.prompt}
       </div>
 
-      {/* Answer Drawer Toggle */}
       {answer && (
         <div className="pt-2 border-t border-slate-100">
           <button

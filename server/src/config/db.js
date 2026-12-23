@@ -1,8 +1,5 @@
 const mongoose = require('mongoose')
 
-/**
- * Connect to MongoDB with automatic reconnect handling and event monitoring.
- */
 async function connectDB(uri) {
   mongoose.set('strictQuery', true)
 

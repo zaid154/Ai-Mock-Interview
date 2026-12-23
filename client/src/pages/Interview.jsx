@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { apiError } from '../lib/api'
-import { getInterview, probeFollowUp, submitInterview } from '../services/interviewService'
-import { listBookmarks, toggleBookmark } from '../services/bookmarkService'
-import { normalizePrompt } from '../lib/text'
+import api, { apiError } from '../utils/api'
+import { normalizePrompt } from '../utils/text'
 import { useAuth } from '../context/AuthContext'
 import InterviewHeader from '../components/interview/InterviewHeader'
 import AnswerEditor from '../components/interview/AnswerEditor'
@@ -28,7 +26,7 @@ export default function Interview() {
   const [followUpMap, setFollowUpMap] = useState({})
   const [tabSwitches, setTabSwitches] = useState(0)
 
-  // Real Assessment Integrity: Tab Switch Monitoring
+  // Track how many times the user switches tabs during a session
   useEffect(() => {
     function handleVisibilityChange() {
       if (document.hidden) {
@@ -60,9 +58,10 @@ export default function Interview() {
   }, [])
 
   useEffect(() => {
-    getInterview(id)
-      .then((resData) => {
-        const data = resData.interview
+    api
+      .get(`/interviews/${id}`)
+      .then((res) => {
+        const data = res.data.interview
         if (data.status === 'completed') {
           navigate(`/results/${data._id}`, { replace: true })
           return
@@ -83,10 +82,11 @@ export default function Interview() {
       .finally(() => setLoading(false))
 
     if (user) {
-      listBookmarks()
-        .then((resData) => {
+      api
+        .get('/bookmarks')
+        .then((res) => {
           const map = {}
-          ;(resData.bookmarks || []).forEach((b) => {
+          ;(res.data.bookmarks || []).forEach((b) => {
             map[normalizePrompt(b.prompt)] = true
           })
           setBookmarkedMap(map)
@@ -138,7 +138,7 @@ export default function Interview() {
     setBookmarkedMap((prev) => ({ ...prev, [key]: !currentStatus }))
 
     try {
-      const data = await toggleBookmark({
+      const { data } = await api.post('/bookmarks/toggle', {
         prompt,
         role: interview.role,
         category: interview.category || 'General',
@@ -158,7 +158,7 @@ export default function Interview() {
     }
     setProbing(true)
     try {
-      const data = await probeFollowUp(id, {
+      const { data } = await api.post(`/interviews/${id}/probe`, {
         questionIndex: current,
         candidateAnswer: trimmed.slice(0, MAX_ANSWER_CHARS),
       })
@@ -193,7 +193,7 @@ export default function Interview() {
     }))
 
     try {
-      await submitInterview(id, payload)
+      await api.post(`/interviews/${id}/submit`, { answers: payload })
       toast.success('Interview submitted! Generating comprehensive rubric evaluation...')
       navigate(`/results/${id}`)
     } catch (err) {
