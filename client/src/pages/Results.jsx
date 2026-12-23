@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { apiError } from '../utils/api'
-import { normalizePrompt } from '../utils/text'
 import { useAuth } from '../context/AuthContext'
 import ScoreChart from '../components/ScoreChart'
 import AnswerReview from '../components/AnswerReview'
-import { RotateCcw, LayoutDashboard, Save, FileText } from 'lucide-react'
+import { RotateCcw, LayoutDashboard, Save, FileText, Printer } from 'lucide-react'
 
 function verdict(score) {
   if (score >= 80) return { label: 'Strong Hire', badge: 'bg-emerald-50 text-emerald-800 border-emerald-300' }
@@ -21,23 +20,13 @@ export default function Results() {
   const [loading, setLoading] = useState(true)
   const [sessionNotes, setSessionNotes] = useState('')
   const [savingNotes, setSavingNotes] = useState(false)
-  const [bookmarkedMap, setBookmarkedMap] = useState({})
 
   useEffect(() => {
     async function loadResults() {
       try {
-        const [intRes, bmRes] = await Promise.all([
-          api.get(`/interviews/${id}`),
-          user ? api.get('/bookmarks').catch(() => null) : Promise.resolve(null),
-        ])
-        setInterview(intRes.data.interview)
-        setSessionNotes(intRes.data.interview.notes || '')
-
-        const map = {}
-        ;(bmRes?.data?.bookmarks || []).forEach((b) => {
-          map[normalizePrompt(b.prompt)] = true
-        })
-        setBookmarkedMap(map)
+        const res = await api.get(`/interviews/${id}`)
+        setInterview(res.data.interview)
+        setSessionNotes(res.data.interview.notes || '')
       } catch (err) {
         toast.error(apiError(err, 'Failed to load results'))
       } finally {
@@ -56,35 +45,6 @@ export default function Results() {
       toast.error(apiError(err, 'Failed to save notes'))
     } finally {
       setSavingNotes(false)
-    }
-  }
-
-  async function handleBookmarkQuestion(q) {
-    if (!user) {
-      return toast('Sign in to bookmark questions.', { id: 'guest-bookmark' })
-    }
-    const key = normalizePrompt(q.prompt)
-    if (!key) return toast.error('Could not bookmark this question')
-    const wasBookmarked = Boolean(bookmarkedMap[key])
-    setBookmarkedMap((prev) => ({ ...prev, [key]: !wasBookmarked }))
-
-    try {
-      const { data } = await api.post('/bookmarks/toggle', {
-        prompt: q.prompt,
-        modelAnswer: q.modelAnswer || q.idealAnswer || '',
-        answer: q.answer || '',
-        feedback: q.feedback || '',
-        rubric: q.rubric,
-        talkingPoints: q.talkingPoints || [],
-        notes: q.notes || '',
-        role: interview.role,
-        category: interview.category || 'General',
-      })
-      setBookmarkedMap((prev) => ({ ...prev, [key]: Boolean(data.bookmarked) }))
-      toast.success(data.bookmarked ? 'Question saved to bookmarks' : 'Question removed from bookmarks')
-    } catch (err) {
-      setBookmarkedMap((prev) => ({ ...prev, [key]: wasBookmarked }))
-      toast.error(apiError(err, 'Failed to update bookmark'))
     }
   }
 
@@ -108,12 +68,9 @@ export default function Results() {
   }
 
   const questions = interview.questions || []
-  const maxScore = questions.length * 10
-  const totalScore = questions.reduce((sum, q) => sum + (Number(q.score) || 0), 0)
-  const overallPercent =
-    maxScore > 0
-      ? Math.max(0, Math.min(100, Math.round((totalScore / maxScore) * 100)))
-      : (interview.overallScore || 0)
+  const maxScore = interview.maxScore ?? questions.length * 10
+  const totalScore = interview.totalScore ?? 0
+  const overallPercent = interview.overallScore ?? 0
 
   const v = verdict(overallPercent)
 
@@ -137,7 +94,14 @@ export default function Results() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap print:hidden">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+          >
+            <Printer size={13} className="text-blue-600" /> Export PDF
+          </button>
           <Link
             to="/practice"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
@@ -228,11 +192,7 @@ export default function Results() {
         <h2 className="text-lg font-bold text-slate-900 mb-4">
           Detailed Question Rubrics &amp; Model Solutions
         </h2>
-        <AnswerReview
-          questions={interview.questions}
-          bookmarkedMap={bookmarkedMap}
-          onBookmarkQuestion={handleBookmarkQuestion}
-        />
+        <AnswerReview questions={interview.questions} />
       </div>
     </main>
   )

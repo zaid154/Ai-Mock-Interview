@@ -1,4 +1,4 @@
-import { Code2, Database, Layers, Network, BarChart3, Users } from 'lucide-react'
+import { Code2, Database, Layers, Network, BarChart3, Compass } from 'lucide-react'
 
 export const DIFFICULTY_MAP = { Junior: 'easy', Intermediate: 'medium', Senior: 'hard' }
 
@@ -59,14 +59,14 @@ export const CURATED_TRACKS = [
     desc: 'Complex SQL queries, retention cohorts, metric anomaly investigation, and reporting pipeline design.',
   },
   {
-    id: 'behavioral',
-    title: 'Behavioral & Leadership',
-    role: 'Engineering Lead / Team Member',
-    topic: 'STAR Framework & Conflict Resolution',
-    difficulty: 'Senior',
+    id: 'product',
+    title: 'Product Engineering & Design',
+    role: 'Product Engineer',
+    topic: 'Product Architecture, UX Trade-offs & Metrics',
+    difficulty: 'Intermediate',
     count: 5,
     timer: '0',
-    icon: Users,
-    desc: 'STAR method responses, handling technical disagreements, team leadership, and executive communication.',
+    icon: Compass,
+    desc: 'User-centric API design, feature prioritization, A/B metrics, and end-to-end product trade-offs.',
   },
 ]

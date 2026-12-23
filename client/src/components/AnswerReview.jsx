@@ -1,13 +1,8 @@
 import { useState } from 'react'
-import { Bookmark, ChevronDown, ChevronUp, Lightbulb, CheckCircle2 } from 'lucide-react'
-import { normalizePrompt } from '../utils/text'
+import { ChevronDown, ChevronUp, Lightbulb, CheckCircle2 } from 'lucide-react'
 import PromptText from './PromptText'
 
-export default function AnswerReview({
-  questions = [],
-  bookmarkedMap = {},
-  onBookmarkQuestion,
-}) {
+export default function AnswerReview({ questions = [] }) {
   const [revealed, setRevealed] = useState({})
 
   const toggleReveal = (idx) => setRevealed((p) => ({ ...p, [idx]: !p[idx] }))
@@ -15,7 +10,6 @@ export default function AnswerReview({
   return (
     <div className="flex flex-col gap-4">
       {questions.map((q, idx) => {
-        const isBookmarked = Boolean(bookmarkedMap[normalizePrompt(q.prompt)])
         const hasAnswer = Boolean(q.answer?.trim())
         const isOpen = Boolean(revealed[idx])
         const score = q.score ?? 0
@@ -34,20 +28,6 @@ export default function AnswerReview({
                   {score} / 10 pts
                 </span>
               </div>
-
-              <button
-                type="button"
-                onClick={() => onBookmarkQuestion(q)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-medium transition cursor-pointer ${
-                  isBookmarked
-                    ? 'bg-blue-50 border-blue-300 text-blue-700'
-                    : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                }`}
-                title={isBookmarked ? 'Remove bookmark' : 'Save question to Bookmarks'}
-              >
-                <Bookmark size={13} fill={isBookmarked ? 'currentColor' : 'none'} />
-                <span>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
-              </button>
             </div>            <div className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
               <PromptText text={q.prompt} />
             </div>            {hasAnswer ? (

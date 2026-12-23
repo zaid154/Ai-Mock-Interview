@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api, { apiError } from '../utils/api'
-import { normalizePrompt } from '../utils/text'
 import { useAuth } from '../context/AuthContext'
 import InterviewHeader from '../components/interview/InterviewHeader'
 import AnswerEditor from '../components/interview/AnswerEditor'
@@ -21,7 +20,6 @@ export default function Interview() {
   const [current, setCurrent] = useState(0)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
-  const [bookmarkedMap, setBookmarkedMap] = useState({})
   const [probing, setProbing] = useState(false)
   const [followUpMap, setFollowUpMap] = useState({})
   const [tabSwitches, setTabSwitches] = useState(0)
@@ -80,19 +78,6 @@ export default function Interview() {
         navigate(user ? '/dashboard' : '/practice')
       })
       .finally(() => setLoading(false))
-
-    if (user) {
-      api
-        .get('/bookmarks')
-        .then((res) => {
-          const map = {}
-          ;(res.data.bookmarks || []).forEach((b) => {
-            map[normalizePrompt(b.prompt)] = true
-          })
-          setBookmarkedMap(map)
-        })
-        .catch(() => {})
-    }
   }, [id, navigate, user])
 
   const total = interview?.questions?.length ?? 0
@@ -127,28 +112,6 @@ export default function Interview() {
   function clearCurrentAnswer() {
     updateAnswer('')
     toast.success('Answer field cleared')
-  }
-
-  async function handleBookmark(prompt) {
-    if (!user) {
-      return toast('Sign in to bookmark questions.', { id: 'guest-bookmark' })
-    }
-    const key = normalizePrompt(prompt)
-    const currentStatus = Boolean(bookmarkedMap[key])
-    setBookmarkedMap((prev) => ({ ...prev, [key]: !currentStatus }))
-
-    try {
-      const { data } = await api.post('/bookmarks/toggle', {
-        prompt,
-        role: interview.role,
-        category: interview.category || 'General',
-        interviewId: interview._id,
-      })
-      toast.success(data.bookmarked ? 'Question saved to bookmarks' : 'Question removed from bookmarks')
-    } catch {
-      setBookmarkedMap((prev) => ({ ...prev, [key]: currentStatus }))
-      toast.error('Could not update bookmark')
-    }
   }
 
   async function handleProbeFollowUp() {
@@ -237,11 +200,9 @@ export default function Interview() {
         answer={answers[current] || ''}
         note={notes[current] || ''}
         wordCount={wordCount}
-        isBookmarked={Boolean(bookmarkedMap[normalizePrompt(question?.prompt)])}
         onUpdateAnswer={updateAnswer}
         onUpdateNote={updateNote}
         onClearAnswer={clearCurrentAnswer}
-        onBookmark={handleBookmark}
         onProbeFollowUp={handleProbeFollowUp}
         probing={probing}
         followUpPrompt={followUpMap[current] || ''}

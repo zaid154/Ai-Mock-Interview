@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
-import { User as UserIcon, Bookmark, ShieldCheck, KeyRound, BarChart3, Mail } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { User as UserIcon, ShieldCheck, KeyRound, BarChart3, Mail } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import api, { apiError } from '../utils/api'
@@ -25,7 +24,7 @@ export default function Profile() {
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [savingPassword, setSavingPassword] = useState(false)
-  const [stats, setStats] = useState({ totalSessions: 0, totalCompleted: 0, avgScore: 0, highestScore: 0, bookmarksCount: 0 })
+  const [stats, setStats] = useState({ totalSessions: 0, totalCompleted: 0, avgScore: 0, highestScore: 0 })
 
   useEffect(() => {
     if (!user) return
@@ -39,7 +38,7 @@ export default function Profile() {
     let mounted = true
     async function loadStats() {
       try {
-        const [intRes, bmRes] = await Promise.all([api.get('/interviews'), api.get('/bookmarks')])
+        const intRes = await api.get('/interviews')
         if (!mounted) return
         const list = intRes.data?.interviews || []
         const completed = list.filter((i) => i.status === 'completed')
@@ -49,7 +48,6 @@ export default function Profile() {
           totalCompleted: completed.length,
           avgScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
           highestScore: scores.length ? Math.max(...scores) : 0,
-          bookmarksCount: bmRes.data?.bookmarks?.length || 0,
         })
       } catch {}
     }
@@ -115,19 +113,6 @@ export default function Profile() {
               <Mail size={13} className="text-slate-400" />
               {user?.email}
             </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              to="/bookmarks"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 transition cursor-pointer"
-            >
-              <Bookmark size={13} className="text-blue-600" />
-              <span>Bookmarks</span>
-              <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-slate-100 text-[10px] font-bold text-slate-600">
-                {stats.bookmarksCount}
-              </span>
-            </Link>
           </div>
         </div>
 

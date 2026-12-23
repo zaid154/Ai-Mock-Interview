@@ -31,7 +31,7 @@ export default function Navbar() {
     }`
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
+    <header className="sticky top-0 z-40 bg-white border-b border-slate-200 print:hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
         <div className="flex items-center gap-8">
           <Link to={user ? '/dashboard' : '/'} className="flex items-center gap-2.5 group">
@@ -57,9 +57,6 @@ export default function Navbar() {
               </Link>
               <Link to="/practice" className={linkCls(pathname === '/practice' || pathname.startsWith('/interview'))}>
                 Practice
-              </Link>
-              <Link to="/bookmarks" className={linkCls(pathname === '/bookmarks')}>
-                Bookmarks
               </Link>
               {isAdmin && (
                 <Link to="/admin" className={linkCls(pathname.startsWith('/admin'))}>

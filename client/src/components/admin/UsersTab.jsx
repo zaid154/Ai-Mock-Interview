@@ -164,7 +164,7 @@ export default function UsersTab({ refreshKey = 0 }) {
     setOpenMenu(null)
     const ok = await confirm({
       title: 'Delete User Account',
-      message: `Permanently delete ${target.email} along with all interviews, bookmarks, and resumes?`,
+      message: `Permanently delete ${target.email} along with all interviews and resumes?`,
       confirmText: 'Delete Account',
       danger: true,
     })

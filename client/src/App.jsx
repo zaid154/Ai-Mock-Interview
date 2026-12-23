@@ -16,7 +16,6 @@ import Practice from './pages/Practice'
 import Interview from './pages/Interview'
 import Results from './pages/Results'
 import Profile from './pages/Profile'
-import Bookmarks from './pages/Bookmarks'
 import Admin from './pages/Admin'
 
 export default function App() {
@@ -69,14 +68,6 @@ export default function App() {
             element={
               <ProtectedRoute allowGuest>
                 <Results />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/bookmarks"
-            element={
-              <ProtectedRoute>
-                <Bookmarks />
               </ProtectedRoute>
             }
           />

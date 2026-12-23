@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Bookmark, FileText, Edit3, Mic, MicOff, Layers, Target, MessageSquarePlus, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react'
+import { FileText, Edit3, Mic, MicOff, Layers, Target, MessageSquarePlus, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import PromptText from '../PromptText'
 
@@ -15,8 +15,8 @@ const STAR_FIELDS = [
 ]
 
 export default function AnswerEditor({
-  question, current, total, answer, note, wordCount, isBookmarked,
-  onUpdateAnswer, onUpdateNote, onClearAnswer, onBookmark, onProbeFollowUp,
+  question, current, total, answer, note, wordCount,
+  onUpdateAnswer, onUpdateNote, onClearAnswer, onProbeFollowUp,
   probing = false, followUpPrompt = '', onPrevious, onNext, onSubmit, isLast, submitting,
 }) {
   const [listening, setListening] = useState(false)
@@ -95,14 +95,6 @@ export default function AnswerEditor({
               <span className="w-2 h-2 rounded-full bg-blue-600" />
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">Question {current + 1} of {total}</span>
             </div>
-            <button
-              type="button"
-              onClick={() => onBookmark(question.prompt)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-medium transition cursor-pointer ${isBookmarked ? 'bg-blue-50 border-blue-300 text-blue-700 font-semibold' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
-            >
-              <Bookmark size={12} fill={isBookmarked ? 'currentColor' : 'none'} />
-              <span>{isBookmarked ? 'Bookmarked' : 'Save Question'}</span>
-            </button>
           </div>
 
           <div className="text-sm sm:text-[15px] font-semibold text-slate-900 leading-relaxed">

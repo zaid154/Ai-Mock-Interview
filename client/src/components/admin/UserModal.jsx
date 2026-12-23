@@ -20,7 +20,6 @@ export default function UserModal({ details, loading, onClose }) {
     { label: 'Sessions', value: stats.totalInterviews || 0 },
     { label: 'Completed', value: stats.completedInterviews || 0 },
     { label: 'Avg Score', value: `${stats.avgScore || 0}%`, cls: 'text-emerald-700' },
-    { label: 'Bookmarks', value: stats.bookmarkCount || 0 },
   ]
 
   return createPortal(

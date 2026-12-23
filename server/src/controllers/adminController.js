@@ -1,7 +1,6 @@
 const mongoose = require('mongoose')
 const User = require('../models/userModel')
 const Interview = require('../models/interviewModel')
-const Bookmark = require('../models/bookmarkModel')
 const Resume = require('../models/resumeModel')
 const Question = require('../models/questionModel')
 const Setting = require('../models/settingModel')
@@ -144,9 +143,8 @@ async function getUserDetails(req, res) {
     .lean()
   if (!user) return res.status(404).json({ error: 'User not found' })
 
-  const [interviews, bookmarkCount, totalInterviews, completedAll] = await Promise.all([
+  const [interviews, totalInterviews, completedAll] = await Promise.all([
     Interview.find({ user: id }).sort({ createdAt: -1 }).limit(10).select('role category difficulty status overallScore questions createdAt').lean(),
-    Bookmark.countDocuments({ user: id }),
     Interview.countDocuments({ user: id }),
     Interview.find({ user: id, status: 'completed' }).select('overallScore questions').lean(),
   ])
@@ -157,7 +155,6 @@ async function getUserDetails(req, res) {
       totalInterviews,
       completedInterviews: completedAll.length,
       avgScore: avgScoreOf(completedAll),
-      bookmarkCount,
     },
     recentInterviews: interviews.map((item) => ({
       _id: item._id,
@@ -233,7 +230,7 @@ async function deleteUser(req, res) {
   const deleted = await User.findByIdAndDelete(id)
   if (!deleted) return res.status(404).json({ error: 'User not found' })
 
-  await Promise.all([Interview.deleteMany({ user: id }), Bookmark.deleteMany({ user: id }), Resume.deleteMany({ user: id })])
+  await Promise.all([Interview.deleteMany({ user: id }), Resume.deleteMany({ user: id })])
   res.json({ ok: true })
 }
 

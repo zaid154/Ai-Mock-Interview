@@ -7,7 +7,7 @@ export default function Footer() {
   const { user } = useAuth()
 
   return (
-    <footer className="bg-white border-t border-slate-200 mt-auto">
+    <footer className="bg-white border-t border-slate-200 mt-auto print:hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">          <div className="md:col-span-1 flex flex-col gap-3">
             <Link to="/" className="flex items-center gap-2">
@@ -69,10 +69,7 @@ export default function Footer() {
               <Link to="/practice" className="hover:text-blue-600 transition">Practice Studio</Link>
               <a href="/#tracks" className="hover:text-blue-600 transition">Role Question Rubrics</a>
               {user ? (
-                <>
-                  <Link to="/dashboard" className="hover:text-blue-600 transition">Candidate Dashboard</Link>
-                  <Link to="/bookmarks" className="hover:text-blue-600 transition">Saved Questions</Link>
-                </>
+                <Link to="/dashboard" className="hover:text-blue-600 transition">Candidate Dashboard</Link>
               ) : (
                 <>
                   <Link to="/login" className="hover:text-blue-600 transition">Sign in</Link>

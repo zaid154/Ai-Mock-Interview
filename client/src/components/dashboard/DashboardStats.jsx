@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Clock, Trash2, Search, ArrowRight, Plus, Award, TrendingUp, Briefcase, CheckCircle2, Bookmark, BarChart2, Check } from 'lucide-react'
+import { Clock, Trash2, Search, ArrowRight, Plus, Award, TrendingUp, Briefcase, CheckCircle2, BarChart2, Check } from 'lucide-react'
 
 export default function DashboardStats({
   user,
@@ -58,10 +58,6 @@ export default function DashboardStats({
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <button type="button" onClick={() => navigate('/bookmarks')} className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium text-xs px-3.5 py-2.5 rounded-lg transition cursor-pointer">
-            <Bookmark size={14} className="text-slate-500" />
-            <span>Bookmarks</span>
-          </button>
           {onOpenStudio && (
             <button type="button" onClick={onOpenStudio} className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-4 py-2.5 rounded-lg shadow-sm transition cursor-pointer">
               <Plus size={14} />

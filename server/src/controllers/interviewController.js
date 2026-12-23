@@ -25,6 +25,7 @@ function publicInterview(interview) {
   const obj = interview.toObject ? interview.toObject() : { ...interview }
   delete obj.guestToken
 
+  // Strip correct quiz answers before submission so clients cannot inspect them
   if (obj.mode === 'quiz' && obj.status !== 'completed') {
     obj.questions = obj.questions.map((q) => ({ ...q, correctIndex: undefined }))
   } else if (Array.isArray(obj.questions)) {
