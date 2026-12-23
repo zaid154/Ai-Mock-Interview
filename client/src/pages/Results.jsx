@@ -8,7 +8,7 @@ import { normalizePrompt } from '../lib/text'
 import { useAuth } from '../context/AuthContext'
 import ScoreChart from '../components/ScoreChart'
 import AnswerReview from '../components/AnswerReview'
-import { RotateCcw, LayoutDashboard, Save, FileText, Download } from 'lucide-react'
+import { RotateCcw, LayoutDashboard, Save, FileText } from 'lucide-react'
 
 function verdict(score) {
   if (score >= 80) return { label: 'Strong Hire', badge: 'bg-emerald-50 text-emerald-800 border-emerald-300' }
@@ -117,32 +117,6 @@ export default function Results() {
       ? Math.max(0, Math.min(100, Math.round((totalScore / maxScore) * 100)))
       : (interview.overallScore || 0)
 
-  function exportScorecard() {
-    if (!interview) return
-    let report = '# Technical Assessment Scorecard: ' + (interview.role || 'Screen') + '\n'
-    report += 'Category: ' + (interview.category || 'General') + ' | Completed: ' + new Date(interview.updatedAt || interview.createdAt).toLocaleDateString() + '\n'
-    report += 'Overall Score: ' + overallPercent + '%' + (maxScore > 0 ? ` (${totalScore}/${maxScore} pts)` : '') + '\n\n'
-    report += '## Summary Assessment\n' + (interview.summary || 'Assessment completed successfully.') + '\n\n'
-    report += '## Question-by-Question Breakdown\n\n'
-    questions.forEach((q, idx) => {
-      report += '### Question ' + (idx + 1) + ' (' + (q.score || 0) + '/10 pts)\n'
-      report += '**Prompt:** ' + q.prompt + '\n\n'
-      report += '**Candidate Answer:**\n' + (q.answer || '(No answer recorded)') + '\n\n'
-      if (q.feedback) report += '**Rubric Notes:**\n' + q.feedback + '\n\n'
-      const solution = q.modelAnswer || q.idealAnswer
-      if (solution) report += '**Model Solution:**\n' + solution + '\n\n'
-      report += '---\n\n'
-    })
-    const blob = new Blob([report], { type: 'text/markdown;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'scorecard-' + id.slice(-6) + '.md'
-    a.click()
-    URL.revokeObjectURL(url)
-    toast.success('Scorecard exported as Markdown report!')
-  }
-
   const v = verdict(overallPercent)
 
   return (
@@ -166,14 +140,6 @@ export default function Results() {
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-          <button
-            type="button"
-            onClick={exportScorecard}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
-            title="Download complete report as Markdown"
-          >
-            <Download size={13} className="text-blue-600" /> Export Report
-          </button>
           <Link
             to="/practice"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
