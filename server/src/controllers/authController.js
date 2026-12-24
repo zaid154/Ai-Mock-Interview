@@ -43,6 +43,12 @@ async function register(req, res) {
   })
 }
 
+function blockedMessage(user) {
+  return user.blockedReason
+    ? `Your account has been suspended: ${user.blockedReason}`
+    : 'Your account has been suspended. Please contact support.'
+}
+
 async function login(req, res) {
   const email = (req.body.email || '').toLowerCase().trim()
   const user = await User.findOne({ email })
@@ -51,11 +57,7 @@ async function login(req, res) {
   }
 
   if (user.isBlocked === true) {
-    return res.status(403).json({
-      error: user.blockedReason
-        ? `Your account has been suspended: ${user.blockedReason}`
-        : 'Your account has been suspended. Please contact support.',
-    })
+    return res.status(403).json({ error: blockedMessage(user) })
   }
 
   if (user.registrationCompleted === false) {
@@ -125,6 +127,7 @@ async function verifyOtp(req, res) {
   const { email, otp } = req.body
   const user = await User.findOne({ email }).select('+otpHash +otpCode')
   if (!user) return res.status(400).json({ error: 'Invalid OTP.' })
+  if (user.isBlocked === true) return res.status(403).json({ error: blockedMessage(user) })
   if (emailVerified(user)) return sendAuthResponse(res, user, { alreadyVerified: true })
 
   const check = await checkOtpWithAttemptLimit(user, 'verify', otp)
