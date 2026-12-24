@@ -17,7 +17,7 @@ async function requireAuth(req, res, next) {
   }
 
   try {
-    const user = await User.findById(payload.sub).select('tokenVersion email isVerified isEmailVerified role isBlocked blockedReason')
+    const user = await User.findById(payload.sub).select('tokenVersion email isVerified isEmailVerified role isBlocked blockedReason registrationCompleted')
     if (!user || (user.tokenVersion || 0) !== (payload.tv || 0)) {
       return res.status(401).json({ error: 'Session expired, please sign in again' })
     }
@@ -26,6 +26,13 @@ async function requireAuth(req, res, next) {
         error: user.blockedReason
           ? `Your account has been suspended: ${user.blockedReason}`
           : 'Your account has been suspended. Please contact support.',
+      })
+    }
+    if (user.registrationCompleted === false) {
+      return res.status(403).json({
+        error: 'Please finish creating your account.',
+        needsRegistrationCompletion: true,
+        email: user.email,
       })
     }
     const verificationRequired = (await getSetting('verificationRequired', false)) === true
@@ -60,8 +67,8 @@ async function optionalAuth(req, _res, next) {
 
   try {
     const payload = verifyToken(token)
-    const user = await User.findById(payload.sub).select('tokenVersion email isVerified isEmailVerified role isBlocked')
-    if (user && (user.tokenVersion || 0) === (payload.tv || 0) && !user.isBlocked) {
+    const user = await User.findById(payload.sub).select('tokenVersion email isVerified isEmailVerified role isBlocked registrationCompleted')
+    if (user && (user.tokenVersion || 0) === (payload.tv || 0) && !user.isBlocked && user.registrationCompleted !== false) {
       req.userId = payload.sub
       req.user = user
     }

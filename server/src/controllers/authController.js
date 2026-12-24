@@ -34,12 +34,13 @@ async function register(req, res) {
     deliveryError = err.message
   }
 
-  return sendAuthResponse(res, user, {
+  // Issue only a short-lived registrationToken until OTP verification or skip completes.
+  return res.status(201).json({
     registrationToken: signRegistrationToken(user.id),
     needsVerification: mustVerify,
     otpSent,
     deliveryError,
-  }, 201)
+  })
 }
 
 async function login(req, res) {
