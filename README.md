@@ -65,6 +65,7 @@ MockMate-AI/
 │   │   └── main.jsx            # Application mount entry point
 │   ├── index.html              # Vite HTML template
 │   ├── package.json            # Frontend scripts & dependencies
+│   ├── vercel.json             # Vercel SPA routing & API proxy config
 │   └── vite.config.js          # Vite configuration
 │
 ├── server/                     # Backend REST API (Node.js + Express)
@@ -99,18 +100,18 @@ MockMate-AI/
 ## How It Works (End-to-End Flow)
 
 1. **Resume Upload & Parsing:**
-   - User uploads a PDF on `Practice.jsx` → `resumeService.uploadResume(file)` sends it to `POST /api/interviews/resume`.
+   - User uploads a PDF on `Practice.jsx` → `api.post('/interviews/resume', formData)` (`client/src/utils/api.js`) sends it to `POST /api/interviews/resume`.
    - `resumeController.js` hashes the buffer (`sha256`), extracts text with `unpdf`, and calls `resumeParser.extractResumeContext(text)` (Gemini JSON or keyword fallback).
    - Structured context is saved in MongoDB (`Resume` + `User.activeResume`) for signed-in users, or returned directly for guest sessions.
 2. **Session Start & Question Generation:**
-   - `Practice.jsx` calls `interviewService.startInterview(payload)` → `POST /api/interviews`.
+   - `Practice.jsx` calls `api.post('/interviews', payload)` → `POST /api/interviews`.
    - `interviewController.js` loads the active resume context and calls `questionGenerator.js` (`generateQuestions`, `generateQuiz`, or `getFastQuestions` from MongoDB `Question` bank).
    - A new `Interview` document is created in MongoDB (`status: 'in_progress'`).
 3. **Live Interview & Follow-Up Probes:**
-   - `Interview.jsx` lets the user type or dictate answers. Requesting a follow-up calls `interviewService.probeFollowUp()` → `POST /api/interviews/:id/probe` → `questionGenerator.generateFollowUpProbe()`.
+   - `Interview.jsx` lets the user type or dictate answers. Requesting a follow-up calls `api.post('/interviews/:id/probe', ...)` → `questionGenerator.generateFollowUpProbe()`.
 4. **Submission & Rubric Grading:**
-   - Submitting calls `interviewService.submitInterview()` → `POST /api/interviews/:id/submit`.
-   - `answerEvaluator.evaluateInterview()` sanitizes answers, wraps them in random XML boundary tags, and grades them via Gemini on the 4-pillar rubric (falling back to keyword scoring if AI is unavailable).
+   - Submitting calls `api.post('/interviews/:id/submit', ...)` → `POST /api/interviews/:id/submit`.
+   - `answerEvaluator.evaluateInterview()` sanitizes answers, passes them as serialized JSON data (`JSON.stringify`) separated from `systemInstruction`, and grades them via Gemini on the 4-pillar rubric (falling back to keyword scoring if AI is unavailable).
    - Scores, feedback, and model answers are saved in the `Interview` document and rendered on `Results.jsx`.
 
 ---
@@ -172,16 +173,23 @@ npm run dev
 |---|---|---|---|
 | `GET` | `/` | API health check & uptime | No |
 | `GET` | `/api/health` | Health check endpoint | No |
-| `POST` | `/api/auth/register` | Register new account & trigger email OTP | No |
+| `POST` | `/api/auth/register` | Register pending user & trigger email OTP | No |
+| `POST` | `/api/auth/verify-otp` | Verify email confirmation code & sign in | No |
+| `POST` | `/api/auth/complete-registration` | Finish signup without OTP when verification is optional | No |
+| `POST` | `/api/auth/resend-otp` | Resend 6-digit verification OTP | No |
 | `POST` | `/api/auth/login` | Authenticate user & issue JWT | No |
-| `POST` | `/api/auth/verify-otp` | Verify email confirmation code | No |
-| `POST` | `/api/auth/forgot-password` | Request password reset code | No |
+| `POST` | `/api/auth/forgot-password` | Request password reset OTP code | No |
+| `POST` | `/api/auth/reset-password` | Verify reset OTP (max 5 attempts) & update password | No |
+| `POST` | `/api/auth/logout` | Clear auth cookie | No |
 | `GET` | `/api/auth/verification-settings` | Fetch public auth & guest-mode toggles | No |
 | `GET` | `/api/auth/me` | Fetch currently authenticated user | Yes (Bearer/Cookie) |
-| `PATCH` | `/api/auth/profile` | Update user name, bio, or avatar | Yes (Bearer/Cookie) |
+| `PATCH` | `/api/auth/profile` | Update user name, bio, avatar, or theme | Yes (Bearer/Cookie) |
+| `POST` | `/api/auth/change-password` | Update password & increment `tokenVersion` | Yes (Bearer/Cookie) |
+| `POST/GET/DELETE` | `/api/interviews/resume` | Upload/parse PDF resume (`Optional Auth`), get or remove active resume (`Auth`) | Mixed |
 | `GET` | `/api/interviews` | List user sessions & real rubric averages | Yes (Bearer/Cookie) |
 | `POST` | `/api/interviews` | Start interview session (Gemini or fallback bank) | Optional (Guest capped at 5 Qs) |
 | `GET` | `/api/interviews/:id` | Get interview session details & score metadata | Bearer/Cookie or `X-Guest-Token` |
+| `DELETE` | `/api/interviews/:id` | Delete an interview session | Bearer/Cookie or `X-Guest-Token` |
 | `POST` | `/api/interviews/:id/probe` | Generate follow-up probe (AI rate limited) | Bearer/Cookie or `X-Guest-Token` |
 | `POST` | `/api/interviews/:id/submit` | Submit answers for rubric scoring (AI rate limited) | Bearer/Cookie or `X-Guest-Token` |
 | `PATCH` | `/api/interviews/:id/notes` | Save per-question or session scratchpad notes | Bearer/Cookie or `X-Guest-Token` |
@@ -195,7 +203,8 @@ npm run dev
 | `DELETE` | `/api/admin/users/:id` | Delete user and cascade-clean records | Yes (Admin) |
 | `GET/POST/DELETE` | `/api/admin/questions` | Manage offline fallback question bank | Yes (Admin) |
 | `GET/PATCH` | `/api/admin/settings` | Guest mode toggle, verification policy & service status | Yes (Admin) |
-| `POST/DELETE` | `/api/admin/api-keys` | Manage & health-check DB Gemini API keys | Yes (Admin) |
+| `POST/DELETE` | `/api/admin/api-keys` | Add/remove DB Gemini API keys | Yes (Admin) |
+| `POST` | `/api/admin/api-keys/test` | Health-check DB & env Gemini API keys | Yes (Admin) |
 | `POST` | `/api/admin/email/test` | Send live email delivery diagnostic test | Yes (Admin) |
 
 ---
