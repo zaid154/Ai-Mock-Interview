@@ -141,7 +141,9 @@ async function testEmailDelivery(targetEmail) {
 }
 
 async function sendOtpEmail(to, code, purpose) {
-  console.log(`\n[MOCKMATE OTP for ${to} (${purpose})]: ${code}\n`)
+  if (process.env.NODE_ENV === 'development') {
+    console.log(`\n[MOCKMATE OTP for ${to} (${purpose})]: ${code}\n`)
+  }
   const isReset = purpose === 'reset'
   const action = isReset ? 'reset your password' : 'verify your email address'
   const title = isReset ? 'Reset your password' : 'Verify your email'
