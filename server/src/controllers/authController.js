@@ -92,32 +92,42 @@ async function verificationSettings(_req, res) {
   })
 }
 
+async function checkOtpWithAttemptLimit(user, purpose, otp) {
+  if (user.otpPurpose !== purpose || !user.otpExpires || user.otpExpires.getTime() <= Date.now()) {
+    clearOtp(user)
+    await user.save()
+    return { ok: false, status: 400, error: 'OTP has expired.' }
+  }
+
+  const attempts = user.otpAttempts || 0
+  if (attempts >= OTP_MAX_ATTEMPTS) {
+    clearOtp(user)
+    await user.save()
+    return { ok: false, status: 429, error: 'Too many attempts. Please request a new OTP.' }
+  }
+
+  if (!isOtpValid(user, otp)) {
+    user.otpAttempts = attempts + 1
+    if (user.otpAttempts >= OTP_MAX_ATTEMPTS) {
+      clearOtp(user)
+      await user.save()
+      return { ok: false, status: 429, error: 'Too many attempts. Please request a new OTP.' }
+    }
+    await user.save()
+    return { ok: false, status: 400, error: 'Invalid OTP.' }
+  }
+
+  return { ok: true }
+}
+
 async function verifyOtp(req, res) {
   const { email, otp } = req.body
   const user = await User.findOne({ email }).select('+otpHash +otpCode')
   if (!user) return res.status(400).json({ error: 'Invalid OTP.' })
   if (emailVerified(user)) return sendAuthResponse(res, user, { alreadyVerified: true })
 
-  if (user.otpPurpose !== 'verify' || !user.otpExpires || user.otpExpires.getTime() <= Date.now()) {
-    clearOtp(user); await user.save()
-    return res.status(400).json({ error: 'OTP has expired.' })
-  }
-  const attempts = user.otpAttempts || 0
-  if (attempts >= OTP_MAX_ATTEMPTS) {
-    clearOtp(user); await user.save()
-    return res.status(429).json({ error: 'Too many attempts. Please request a new OTP.' })
-  }
-  if (!isOtpValid(user, otp)) {
-    user.otpAttempts = attempts + 1
-    const locked = user.otpAttempts >= OTP_MAX_ATTEMPTS
-    if (locked) {
-      clearOtp(user)
-      await user.save()
-      return res.status(429).json({ error: 'Too many attempts. Please request a new OTP.' })
-    }
-    await user.save()
-    return res.status(400).json({ error: 'Invalid OTP.' })
-  }
+  const check = await checkOtpWithAttemptLimit(user, 'verify', otp)
+  if (!check.ok) return res.status(check.status).json({ error: check.error })
 
   Object.assign(user, { isVerified: true, isEmailVerified: true, verifiedAt: new Date(), registrationCompleted: true })
   clearOtp(user)
@@ -178,9 +188,10 @@ async function resetPassword(req, res) {
   const email = (req.body.email || '').toLowerCase().trim()
   const otp = String(req.body.otp || '').trim()
   const user = await User.findOne({ email }).select('+otpHash +otpCode')
-  if (!user || user.otpPurpose !== 'reset' || !isOtpValid(user, otp)) {
-    return res.status(400).json({ error: 'Invalid or expired code' })
-  }
+  if (!user) return res.status(400).json({ error: 'Invalid or expired code' })
+
+  const check = await checkOtpWithAttemptLimit(user, 'reset', otp)
+  if (!check.ok) return res.status(check.status).json({ error: check.error })
 
   user.passwordHash = await bcrypt.hash(req.body.newPassword || '', 10)
   Object.assign(user, { isVerified: true, isEmailVerified: true, verifiedAt: user.verifiedAt || new Date(), registrationCompleted: true })
