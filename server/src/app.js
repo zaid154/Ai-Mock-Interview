@@ -27,7 +27,7 @@ const allowedOrigins = Array.from(
 
 app.use(helmet())
 
-const isDev = process.env.NODE_ENV === 'development' || !process.env.NODE_ENV
+const isDev = process.env.NODE_ENV === 'development'
 
 // Rate limiters
 const apiLimiter = rateLimit({
