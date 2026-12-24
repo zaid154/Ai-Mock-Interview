@@ -16,7 +16,7 @@ const interview = require('../controllers/interviewController')
 const resume = require('../controllers/resumeController')
 
 const router = Router()
-const isDev = process.env.NODE_ENV === 'development' || !process.env.NODE_ENV
+const isDev = process.env.NODE_ENV === 'development'
 
 const makeLimiter = (opts) => rateLimit({ windowMs: 15 * 60 * 1000, standardHeaders: true, legacyHeaders: false, ...opts })
 
